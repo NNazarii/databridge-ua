@@ -1,0 +1,160 @@
+import Link from 'next/link';
+import { Shield, Github, Linkedin, Twitter } from 'lucide-react';
+
+const PRODUCT_LINKS = [
+  { href: '/search',       label: 'Search Companies' },
+  { href: '/pricing',      label: 'Pricing' },
+  { href: '/#features',    label: 'Features' },
+  { href: '/#how-it-works', label: 'How it Works' },
+  { href: '/api-docs',     label: 'API Docs' },
+] as const;
+
+const LEGAL_LINKS = [
+  { href: '/privacy', label: 'Privacy Policy' },
+  { href: '/terms',   label: 'Terms of Service' },
+  { href: '/cookies', label: 'Cookie Policy' },
+  { href: '/gdpr',    label: 'GDPR' },
+] as const;
+
+const COMPANY_LINKS = [
+  { href: '/about',   label: 'About Us' },
+  { href: '/contact', label: 'Contact' },
+  { href: '/blog',    label: 'Blog' },
+] as const;
+
+const COMPLIANCE_BADGES = [
+  { label: 'GDPR-aware design', color: 'bg-brand-500/10 text-brand-300 ring-brand-500/25' },
+  { label: 'CSDDD',             color: 'bg-success/10 text-emerald-400 ring-success/25' },
+] as const;
+
+const SOCIAL_LINKS = [
+  { href: 'https://github.com', icon: Github,   label: 'GitHub' },
+  { href: 'https://linkedin.com', icon: Linkedin, label: 'LinkedIn' },
+  { href: 'https://twitter.com',  icon: Twitter,  label: 'Twitter' },
+] as const;
+
+export default function Footer() {
+  return (
+    <footer className="bg-surface-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
+
+        {/* Main grid */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 pb-12 border-b border-surface-800">
+
+          {/* Brand */}
+          <div className="col-span-2 md:col-span-1">
+            <Link href="/" className="inline-flex items-center gap-2.5 mb-5">
+              <div className="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center">
+                <Shield className="w-[18px] h-[18px] text-white" strokeWidth={2.5} aria-hidden="true" />
+              </div>
+              <span className="font-display font-bold text-white text-lg">
+                DataBridge&nbsp;<span className="text-brand-400">UA</span>
+              </span>
+            </Link>
+
+            <p className="text-sm leading-relaxed text-surface-500 max-w-[16rem] mb-6">
+              Automated compliance verification reports for Ukrainian companies — built for
+              EU procurement, banking, and legal teams.
+            </p>
+
+            {/* Compliance badges */}
+            <div className="flex flex-wrap gap-2 mb-6">
+              {COMPLIANCE_BADGES.map(({ label, color }) => (
+                <span
+                  key={label}
+                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ring-1 ${color}`}
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+
+            {/* Social */}
+            <div className="flex gap-3">
+              {SOCIAL_LINKS.map(({ href, icon: Icon, label }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="w-8 h-8 rounded-lg bg-surface-800 hover:bg-surface-700 flex items-center justify-center text-surface-400 hover:text-surface-200 transition-colors"
+                >
+                  <Icon className="w-4 h-4" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Product */}
+          <div>
+            <h4 className="text-xs font-semibold text-surface-300 uppercase tracking-widest mb-5">
+              Product
+            </h4>
+            <ul className="flex flex-col gap-3">
+              {PRODUCT_LINKS.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="text-sm text-surface-500 hover:text-surface-200 transition-colors"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Legal */}
+          <div>
+            <h4 className="text-xs font-semibold text-surface-300 uppercase tracking-widest mb-5">
+              Legal
+            </h4>
+            <ul className="flex flex-col gap-3">
+              {LEGAL_LINKS.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="text-sm text-surface-500 hover:text-surface-200 transition-colors"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Company */}
+          <div>
+            <h4 className="text-xs font-semibold text-surface-300 uppercase tracking-widest mb-5">
+              Company
+            </h4>
+            <ul className="flex flex-col gap-3">
+              {COMPANY_LINKS.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="text-sm text-surface-500 hover:text-surface-200 transition-colors"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom row */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-surface-600">
+            © {new Date().getFullYear()} DataBridge UA. All rights reserved.
+          </p>
+          <p className="text-xs text-surface-600 text-center sm:text-right max-w-sm">
+            Data sourced from Ukrainian open registries (EDR, NACP, OpenProcurement).
+            Not legal advice — for informational purposes only.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

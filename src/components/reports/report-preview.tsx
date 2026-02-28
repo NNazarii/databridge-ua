@@ -1,0 +1,259 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { ArrowRight, AlertTriangle, ChevronDown, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { getRiskHex, getRiskColor, getRiskBgColor, formatDate, formatUAH } from '@/lib/utils';
+import type { CompanyData, RiskScore, RiskLevel } from '@/types';
+
+interface ReportPreviewProps { edrpou: string }
+interface Payload { company: CompanyData; riskScore: RiskScore }
+
+// ── Gauge SVG ────────────────────────────────────────────────
+function RiskGauge({ score, level }: { score: number; level: RiskLevel }) {
+  const r = 54;
+  const cx = 64;
+  const cy = 64;
+  const circumference = Math.PI * r; // half-circle arc
+  const offset = circumference * (1 - score / 100);
+  const hex = getRiskHex(level);
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <svg width="128" height="72" viewBox="0 0 128 80" aria-label={`Risk score ${score}`}>
+        {/* Track */}
+        <path
+          d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+          fill="none" stroke="#e2e8f0" strokeWidth="10" strokeLinecap="round"
+        />
+        {/* Fill */}
+        <path
+          d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
+          fill="none"
+          stroke={hex}
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={`${circumference}`}
+          strokeDashoffset={`${offset}`}
+          style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+        />
+        <text x={cx} y={cy - 4} textAnchor="middle" className="font-display" fontSize="22" fontWeight="700" fill={hex}>
+          {score}
+        </text>
+        <text x={cx} y={cy + 13} textAnchor="middle" fontSize="9" fill="#94a3b8">
+          / 100
+        </text>
+      </svg>
+      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ring-1 ring-inset ${getRiskBgColor(level)}`}>
+        {level.charAt(0).toUpperCase() + level.slice(1)} Risk
+      </span>
+    </div>
+  );
+}
+
+// ── Collapsible section ───────────────────────────────────────
+function Section({ title, badge, children }: { title: string; badge?: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="border border-surface-200 rounded-xl overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen(v => !v)}
+        className="w-full flex items-center justify-between px-4 py-3 bg-surface-50 hover:bg-surface-100 transition-colors"
+      >
+        <span className="flex items-center gap-2 text-sm font-semibold text-surface-800">
+          {title}
+          {badge && (
+            <span className="badge-danger">{badge}</span>
+          )}
+        </span>
+        <ChevronDown className={`w-4 h-4 text-surface-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && <div className="px-4 py-3 space-y-2">{children}</div>}
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex justify-between items-start gap-4 text-sm">
+      <span className="text-surface-500 shrink-0">{label}</span>
+      <span className="text-surface-800 text-right">{value}</span>
+    </div>
+  );
+}
+
+// ── Main component ───────────────────────────────────────────
+export default function ReportPreview({ edrpou }: ReportPreviewProps) {
+  const [data, setData] = useState<Payload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [lang, setLang] = useState<'en' | 'pl' | 'de'>('en');
+
+  useEffect(() => {
+    setLoading(true);
+    setError(null);
+    setData(null);
+    fetch(`/api/companies/${edrpou}`)
+      .then(r => r.json())
+      .then(json => {
+        if (json.success) setData(json.data as Payload);
+        else setError(json.error ?? 'Failed to load');
+      })
+      .catch(() => setError('Network error'))
+      .finally(() => setLoading(false));
+  }, [edrpou]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-3 h-64 text-surface-400">
+        <Loader2 className="w-8 h-8 animate-spin" />
+        <p className="text-sm">Loading company data…</p>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-3 h-64 text-surface-400">
+        <AlertTriangle className="w-8 h-8 text-warning" />
+        <p className="text-sm">{error ?? 'Company not found'}</p>
+      </div>
+    );
+  }
+
+  const { company: c, riskScore: rs } = data;
+  const latest = c.financials[0];
+  const hasSanctions = c.sanctions.length > 0;
+  const openCases = c.courtCases.filter(cc => cc.status !== 'closed');
+
+  return (
+    <div className="flex flex-col gap-5">
+
+      {/* Header card */}
+      <div className="bg-white rounded-2xl border border-surface-200 p-5">
+        <div className="flex flex-col sm:flex-row gap-5 items-start">
+          <div className="flex-1 min-w-0">
+            <p className="text-xs text-surface-400 font-mono mb-1">EDRPOU {c.edrpou}</p>
+            <h2 className="font-display text-xl font-bold text-surface-900 leading-snug mb-0.5">
+              {c.nameEn}
+            </h2>
+            <p className="text-sm text-surface-500 mb-3">{c.name}</p>
+            <div className="flex flex-wrap gap-3 text-xs text-surface-500">
+              <span>Registered: {formatDate(c.registrationDate)}</span>
+              <span className="text-surface-300">·</span>
+              <span className="truncate max-w-[220px]">{c.address}</span>
+            </div>
+          </div>
+          <RiskGauge score={rs.overall} level={rs.level} />
+        </div>
+
+        {/* Risk factor bars */}
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-5 gap-2">
+          {rs.factors.map(f => (
+            <div key={f.name} className="flex flex-col gap-1">
+              <div className="flex justify-between text-[10px] text-surface-400">
+                <span className="truncate">{f.name}</span>
+                <span className={getRiskColor(f.score < 25 ? 'low' : f.score < 50 ? 'medium' : f.score < 75 ? 'high' : 'critical')}>
+                  {f.score}
+                </span>
+              </div>
+              <div className="h-1.5 bg-surface-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{ width: `${f.score}%`, backgroundColor: getRiskHex(f.score < 25 ? 'low' : f.score < 50 ? 'medium' : f.score < 75 ? 'high' : 'critical') }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Sanctions warning */}
+      {hasSanctions && (
+        <div className="flex items-start gap-3 bg-danger-bg border border-danger/20 rounded-xl px-4 py-3">
+          <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="text-sm">
+            <span className="font-semibold text-danger">Sanctions match detected</span>
+            <span className="text-danger/80"> — {c.sanctions[0]?.matchType} match on {c.sanctions[0]?.list.replace('_', ' ')}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Collapsible sections */}
+      <Section title="Ownership & UBOs">
+        {c.beneficialOwners.map(o => (
+          <Row key={o.name} label={o.name} value={
+            <span className="flex items-center gap-1.5">
+              {o.ownershipPercent}% · {o.country}
+              {o.isPep && <span className="badge-warning">PEP</span>}
+            </span>
+          } />
+        ))}
+      </Section>
+
+      <Section title="Financials" >
+        {latest ? (
+          <>
+            <Row label="Revenue (2023)" value={formatUAH(latest.revenue)} />
+            <Row label="Net profit" value={
+              <span className={latest.profit < 0 ? 'text-danger' : 'text-success'}>
+                {formatUAH(latest.profit)}
+              </span>
+            } />
+            <Row label="Total assets" value={formatUAH(latest.assets)} />
+            {latest.employees && <Row label="Employees" value={latest.employees.toLocaleString()} />}
+          </>
+        ) : <p className="text-sm text-surface-400">No financial data available.</p>}
+      </Section>
+
+      <Section title="Legal" badge={openCases.length > 0 ? `${openCases.length} open` : undefined}>
+        {c.courtCases.length === 0
+          ? <p className="text-sm text-surface-400">No court cases on record.</p>
+          : c.courtCases.map(cc => (
+            <div key={cc.id} className="text-sm">
+              <div className="flex items-center gap-2 mb-0.5">
+                <span className={`badge-${cc.status === 'open' ? 'danger' : cc.status === 'appeal' ? 'warning' : 'success'}`}>
+                  {cc.status}
+                </span>
+                <span className="text-surface-500 text-xs">{formatDate(cc.date)} · {cc.type}</span>
+              </div>
+              <p className="text-surface-600 text-xs leading-relaxed">{cc.description}</p>
+            </div>
+          ))
+        }
+      </Section>
+
+      {/* CTA */}
+      <div className="bg-gradient-to-br from-brand-800 to-brand-950 rounded-2xl p-5 text-center">
+        <p className="text-brand-200 text-sm mb-1">Full PDF Compliance Report</p>
+        <p className="text-white font-display text-2xl font-bold mb-1">€29 <span className="text-brand-300 text-sm font-normal">one-time</span></p>
+        <p className="text-brand-300 text-xs mb-4">EN / PL / DE · Delivered within 24 h</p>
+
+        {/* Language selector */}
+        <div className="flex justify-center gap-2 mb-4">
+          {(['en', 'pl', 'de'] as const).map(l => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => setLang(l)}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                lang === l ? 'bg-white text-brand-700' : 'bg-brand-700/50 text-brand-200 hover:bg-brand-700'
+              }`}
+            >
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
+
+        <Link
+          href={`/pricing?edrpou=${c.edrpou}&lang=${lang}`}
+          className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
+        >
+          Get Full Report
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+}

@@ -1,26 +1,295 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   DESIGN TOKENS — Tailwind v4 CSS-based config
+   ============================================================ */
+
+@theme {
+  /* Brand Colors (Blue #2577eb) */
+  --color-brand-50: #eff5fd;
+  --color-brand-100: #deeafb;
+  --color-brand-200: #b8d3f7;
+  --color-brand-300: #84b4f2;
+  --color-brand-400: #578eed;
+  --color-brand-500: #2577eb;
+  --color-brand-600: #1a62d4;
+  --color-brand-700: #154fb0;
+  --color-brand-800: #10408e;
+  --color-brand-900: #0d3470;
+  --color-brand-950: #08203f;
+
+  /* Accent Colors (Orange #ff8210) */
+  --color-accent-50: #fff7ed;
+  --color-accent-100: #ffe9cc;
+  --color-accent-200: #ffcf99;
+  --color-accent-300: #ffb066;
+  --color-accent-400: #ff9633;
+  --color-accent-500: #ff8210;
+  --color-accent-600: #e06b00;
+  --color-accent-700: #b85500;
+  --color-accent-800: #924200;
+  --color-accent-900: #703200;
+  --color-accent-950: #3d1900;
+
+  /* Surface Colors (Slate) */
+  --color-surface-50: #f8fafc;
+  --color-surface-100: #f1f5f9;
+  --color-surface-200: #e2e8f0;
+  --color-surface-300: #cbd5e1;
+  --color-surface-400: #94a3b8;
+  --color-surface-500: #64748b;
+  --color-surface-600: #475569;
+  --color-surface-700: #334155;
+  --color-surface-800: #1e293b;
+  --color-surface-900: #0f172a;
+  --color-surface-950: #020617;
+
+  /* Semantic Colors */
+  --color-success: #22c55e;
+  --color-success-bg: #f0fdf4;
+  --color-warning: #f59e0b;
+  --color-warning-bg: #fffbeb;
+  --color-danger: #ef4444;
+  --color-danger-bg: #fef2f2;
+  --color-info: #3b82f6;
+  --color-info-bg: #eff6ff;
+
+  /* Fonts — reference next/font CSS vars set on <body> */
+  --font-display: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
+  --font-sans: var(--font-dm-sans), 'DM Sans', sans-serif;
+  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
+
+  /* Border Radius */
+  --radius-card: 1rem;
+  --radius-button: 0.75rem;
+  --radius-badge: 9999px;
+
+  /* Animations */
+  --animate-fade-in: fade-in 0.5s ease-out both;
+  --animate-slide-up: slide-up 0.5s ease-out both;
+  --animate-scale-in: scale-in 0.3s ease-out both;
+  --animate-shimmer: shimmer 1.8s linear infinite;
+  --animate-gauge-fill: gauge-fill 1s ease-out both;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ============================================================
+   KEYFRAMES
+   ============================================================ */
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  from { background-position: -200% center; }
+  to   { background-position: 200% center; }
+}
+
+@keyframes gauge-fill {
+  from { stroke-dashoffset: 283; }
+  /* to value is set via inline style on the SVG element */
+}
+
+/* ============================================================
+   BASE LAYER — element defaults
+   ============================================================ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-surface-900);
+    background-color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-surface-900);
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-brand-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Smooth scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--color-surface-100); }
+  ::-webkit-scrollbar-thumb { background: var(--color-surface-300); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-surface-400); }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================================
+   COMPONENT LAYER — reusable UI classes
+   ============================================================ */
+
+@layer components {
+
+  /* --- Buttons --- */
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl
+           text-sm font-semibold text-white bg-brand-600
+           shadow-sm transition-all duration-200 cursor-pointer
+           disabled:opacity-50 disabled:cursor-not-allowed select-none;
+  }
+  .btn-primary:hover:not(:disabled) { @apply bg-brand-700 shadow-md; }
+  .btn-primary:active:not(:disabled) { @apply bg-brand-800 scale-[0.98]; }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl
+           text-sm font-semibold text-brand-600 bg-white border border-brand-200
+           transition-all duration-200 cursor-pointer
+           disabled:opacity-50 disabled:cursor-not-allowed select-none;
+  }
+  .btn-secondary:hover:not(:disabled) { @apply bg-brand-50 border-brand-300; }
+  .btn-secondary:active:not(:disabled) { @apply scale-[0.98]; }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl
+           text-sm font-semibold text-white bg-accent-500
+           shadow-sm transition-all duration-200 cursor-pointer
+           disabled:opacity-50 disabled:cursor-not-allowed select-none;
+  }
+  .btn-accent:hover:not(:disabled) { @apply bg-accent-600 shadow-md; }
+  .btn-accent:active:not(:disabled) { @apply bg-accent-700 scale-[0.98]; }
+
+  /* --- Cards --- */
+
+  .card {
+    @apply bg-white rounded-2xl border border-surface-200 p-6;
+  }
+
+  .card-elevated {
+    @apply bg-white rounded-2xl border border-surface-200 p-6
+           shadow-sm transition-shadow duration-200;
+  }
+  .card-elevated:hover { @apply shadow-md; }
+
+  /* --- Form --- */
+
+  .input-field {
+    @apply w-full px-4 py-2.5 rounded-xl border border-surface-300 bg-white
+           text-surface-900 text-sm placeholder:text-surface-400
+           transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent;
+  }
+
+  /* --- Badges --- */
+
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full
+           text-xs font-semibold leading-none;
+  }
+
+  .badge-success {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full
+           text-xs font-semibold leading-none bg-success-bg text-success;
+  }
+  .badge-warning {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full
+           text-xs font-semibold leading-none bg-warning-bg text-warning;
+  }
+  .badge-danger {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full
+           text-xs font-semibold leading-none bg-danger-bg text-danger;
+  }
+  .badge-info {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full
+           text-xs font-semibold leading-none bg-info-bg text-info;
+  }
+
+  /* --- Layout helpers --- */
+
+  .section-padding {
+    @apply px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24;
+  }
+
+  /* --- Text effects --- */
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-600 to-brand-400 bg-clip-text text-transparent;
+  }
+
+  /* --- Background effects --- */
+
+  .noise-bg {
+    position: relative;
+    isolation: isolate;
+  }
+  .noise-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 200px;
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* --- Skeleton loading --- */
+
+  .skeleton {
+    @apply rounded bg-surface-200 overflow-hidden;
+    background: linear-gradient(
+      90deg,
+      var(--color-surface-200) 25%,
+      var(--color-surface-100) 50%,
+      var(--color-surface-200) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.8s linear infinite;
+  }
+
+  /* --- Score gauge (SVG ring) --- */
+
+  .score-gauge-ring {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 10;
+    transform-origin: center;
+    transform: rotate(-90deg);
+    transition: stroke-dashoffset 1s ease-out;
+    animation: var(--animate-gauge-fill);
+  }
 }

@@ -1,0 +1,217 @@
+import Link from 'next/link';
+import { Check, ArrowRight } from 'lucide-react';
+
+interface Plan {
+  name:        string;
+  price:       string;
+  period:      string;
+  description: string;
+  features:    string[];
+  cta:         string;
+  href:        string;
+  badge?:      string;
+  variant:     'default' | 'featured' | 'enterprise';
+}
+
+const PLANS: Plan[] = [
+  {
+    name:        'Single Report',
+    price:       '€29',
+    period:      'one-time',
+    description: 'Perfect for occasional due diligence on individual Ukrainian companies.',
+    features: [
+      'Full PDF compliance report',
+      'Sanctions screening — 4 lists',
+      'Risk score 0–100 with breakdown',
+      'EN / PL / DE language',
+      '24-hour delivery',
+    ],
+    cta:     'Buy Report',
+    href:    '/pricing',
+    variant: 'default',
+  },
+  {
+    name:        'Professional',
+    price:       '€499',
+    period:      '/month',
+    description: 'For compliance teams running regular due diligence on Ukrainian partners.',
+    features: [
+      '50 reports per month',
+      'All sanctions lists + UBO screening',
+      'Ongoing monitoring & alerts',
+      'REST API access',
+      'Priority support',
+    ],
+    cta:     'Start Free Trial',
+    href:    '/pricing',
+    badge:   'Most Popular',
+    variant: 'featured',
+  },
+  {
+    name:        'Enterprise',
+    price:       'Custom',
+    period:      '',
+    description: 'For organisations with high-volume compliance workflows and custom integration needs.',
+    features: [
+      'Unlimited reports',
+      'Custom SLA & integrations',
+      'White-label option',
+      'Dedicated account manager',
+      'On-premise deployment',
+    ],
+    cta:     'Contact Sales',
+    href:    '/pricing',
+    variant: 'enterprise',
+  },
+];
+
+// Per-variant style maps
+const CARD: Record<Plan['variant'], string> = {
+  default:    'bg-white border border-surface-200',
+  featured:   'bg-gradient-to-b from-brand-800 to-brand-950 border border-brand-700/60 shadow-[0_20px_60px_-10px_rgba(37,119,235,0.45)]',
+  enterprise: 'bg-white border border-surface-200',
+};
+const HEADING: Record<Plan['variant'], string> = {
+  default:    'text-surface-900',
+  featured:   'text-white',
+  enterprise: 'text-surface-900',
+};
+const DESC: Record<Plan['variant'], string> = {
+  default:    'text-surface-500',
+  featured:   'text-brand-300',
+  enterprise: 'text-surface-500',
+};
+const PRICE_VAL: Record<Plan['variant'], string> = {
+  default:    'text-surface-900',
+  featured:   'text-white',
+  enterprise: 'text-surface-900',
+};
+const PRICE_PER: Record<Plan['variant'], string> = {
+  default:    'text-surface-500',
+  featured:   'text-brand-300',
+  enterprise: 'text-surface-500',
+};
+const FEAT_ITEM: Record<Plan['variant'], string> = {
+  default:    'text-surface-600',
+  featured:   'text-brand-100',
+  enterprise: 'text-surface-600',
+};
+const CHECK: Record<Plan['variant'], string> = {
+  default:    'text-success',
+  featured:   'text-brand-300',
+  enterprise: 'text-success',
+};
+
+export default function PricingPreview() {
+  return (
+    <section id="pricing" className="bg-surface-50 py-16 sm:py-20 lg:py-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Section header */}
+        <div className="text-center max-w-2xl mx-auto mb-16">
+          <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest mb-3">
+            Pricing
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-surface-900 mb-4">
+            Transparent pricing,{' '}
+            <span className="gradient-text">no hidden fees</span>
+          </h2>
+          <p className="text-surface-500 text-lg leading-relaxed">
+            Start with a single report or subscribe for ongoing Ukrainian compliance monitoring.
+          </p>
+        </div>
+
+        {/* Plan cards — featured card is slightly taller via py */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center max-w-5xl mx-auto">
+          {PLANS.map((plan) => (
+            <div
+              key={plan.name}
+              className={`relative flex flex-col rounded-2xl
+                          ${plan.variant === 'featured' ? 'py-10 px-8' : 'py-8 px-8'}
+                          ${CARD[plan.variant]}`}
+            >
+              {/* Badge */}
+              {plan.badge && (
+                <div className="absolute -top-3.5 left-0 right-0 flex justify-center">
+                  <span className="bg-accent-500 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-sm">
+                    {plan.badge}
+                  </span>
+                </div>
+              )}
+
+              {/* Header */}
+              <div className="mb-6">
+                <p className={`text-xs font-semibold uppercase tracking-wider mb-1.5 ${
+                  plan.variant === 'featured' ? 'text-brand-300' : 'text-surface-400'
+                }`}>
+                  {plan.name}
+                </p>
+                <div className="flex items-baseline gap-1.5 mb-3">
+                  <span className={`font-display text-5xl font-bold leading-none ${PRICE_VAL[plan.variant]}`}>
+                    {plan.price}
+                  </span>
+                  {plan.period && (
+                    <span className={`text-sm ${PRICE_PER[plan.variant]}`}>
+                      {plan.period}
+                    </span>
+                  )}
+                </div>
+                <p className={`text-sm leading-relaxed ${DESC[plan.variant]}`}>
+                  {plan.description}
+                </p>
+              </div>
+
+              {/* Divider */}
+              <div className={`mb-6 h-px ${plan.variant === 'featured' ? 'bg-brand-700/60' : 'bg-surface-100'}`} />
+
+              {/* Features */}
+              <ul className="flex flex-col gap-3.5 flex-1 mb-8">
+                {plan.features.map(feat => (
+                  <li key={feat} className="flex items-start gap-3 text-sm">
+                    <Check
+                      className={`w-4 h-4 shrink-0 mt-0.5 ${CHECK[plan.variant]}`}
+                      strokeWidth={2.5}
+                      aria-hidden="true"
+                    />
+                    <span className={FEAT_ITEM[plan.variant]}>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* CTA */}
+              <Link
+                href={plan.href}
+                className={`inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl
+                            font-semibold text-sm transition-all duration-200 ${
+                  plan.variant === 'featured'
+                    ? 'bg-white text-brand-700 hover:bg-brand-50 shadow-sm'
+                    : 'btn-primary'
+                }`}
+              >
+                {plan.cta}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+
+              {/* "No credit card required" for featured */}
+              {plan.variant === 'featured' && (
+                <p className="text-center text-xs text-brand-400 mt-3">
+                  No credit card required
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="text-center mt-10">
+          <Link
+            href="/pricing"
+            className="text-sm text-brand-600 hover:text-brand-700 font-medium inline-flex items-center gap-1 transition-colors"
+          >
+            Compare all plans and features
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
