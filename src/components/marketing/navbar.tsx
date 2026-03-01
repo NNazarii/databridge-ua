@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Shield, Menu, X, Search, ArrowRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { createSupabaseBrowser } from '@/lib/supabase';
 
 const NAV_LINKS = [
   { href: '#features',     label: 'Features' },
@@ -13,11 +14,25 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [open,      setOpen]      = useState(false);
   const [scrolled,  setScrolled]  = useState(false);
+  const [authState, setAuthState] = useState<'loading' | 'authenticated' | 'unauthenticated'>('loading');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const checkUser = async () => {
+      try {
+        const supabase = createSupabaseBrowser();
+        const { data: { user } } = await supabase.auth.getUser();
+        setAuthState(user ? 'authenticated' : 'unauthenticated');
+      } catch {
+        setAuthState('unauthenticated');
+      }
+    };
+    checkUser();
   }, []);
 
   return (
@@ -63,10 +78,22 @@ export default function Navbar() {
               <Search className="w-3.5 h-3.5" aria-hidden="true" />
               Search Company
             </Link>
-            <Link href="/pricing" className="btn-primary text-sm py-2 px-4">
-              Get Report
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
+            {authState === 'authenticated' ? (
+              <Link href="/dashboard" className="btn-primary text-sm py-2 px-4">
+                Dashboard
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="btn-secondary text-sm py-2 px-4">
+                  Login
+                </Link>
+                <Link href="/signup" className="btn-primary text-sm py-2 px-4">
+                  Sign Up
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile hamburger */}
@@ -101,10 +128,22 @@ export default function Navbar() {
                 <Search className="w-4 h-4" aria-hidden="true" />
                 Search Company
               </Link>
-              <Link href="/pricing" className="btn-primary" onClick={() => setOpen(false)}>
-                Get Report
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
+              {authState === 'authenticated' ? (
+                <Link href="/dashboard" className="btn-primary" onClick={() => setOpen(false)}>
+                  Dashboard
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              ) : (
+                <>
+                  <Link href="/login" className="btn-secondary" onClick={() => setOpen(false)}>
+                    Login
+                  </Link>
+                  <Link href="/signup" className="btn-primary" onClick={() => setOpen(false)}>
+                    Sign Up
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}

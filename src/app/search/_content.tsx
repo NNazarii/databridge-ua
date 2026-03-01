@@ -104,6 +104,18 @@ export default function SearchContent() {
               </button>
             ))}
           </div>
+
+          <p className="mt-2.5 text-xs text-surface-400">
+            Want to see what a full report looks like?{' '}
+            <a
+              href="/samples/sample-report-nova-post-en.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-600 hover:text-brand-700 font-medium transition-colors"
+            >
+              Download a sample report →
+            </a>
+          </p>
         </div>
       </div>
 

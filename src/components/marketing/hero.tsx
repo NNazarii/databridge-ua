@@ -67,7 +67,7 @@ export default function Hero() {
         {/* Search bar */}
         <form
           onSubmit={handleSearch}
-          className="flex gap-2 sm:gap-3 max-w-2xl mx-auto mb-10 animate-slide-up"
+          className="flex gap-2 sm:gap-3 max-w-2xl mx-auto mb-5 animate-slide-up"
           style={{ animationDelay: '240ms' }}
         >
           <div className="relative flex-1">
@@ -91,6 +91,24 @@ export default function Hero() {
             Search
           </button>
         </form>
+
+        {/* Sample report CTA */}
+        <div
+          className="flex flex-wrap items-center justify-center gap-3 mb-10 animate-fade-in"
+          style={{ animationDelay: '280ms' }}
+        >
+          <a
+            href="/samples/sample-report-nova-post-en.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary text-sm py-2 px-5"
+          >
+            Download Sample Report
+          </a>
+          <span className="text-xs text-surface-400">
+            Free · No signup required · See report quality
+          </span>
+        </div>
 
         {/* Trust badges */}
         <div

@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-interface FaqItem { q: string; a: string }
+interface FaqItem { q: string; a: ReactNode }
 
 const FAQ: FaqItem[] = [
   {
@@ -15,8 +15,22 @@ const FAQ: FaqItem[] = [
     a: 'Company registration and status data is queried in real time from official Ukrainian registries. Sanctions lists are updated daily. Financial statements are updated quarterly as companies file with SMIDA. Court registry data is typically updated within 24–48 hours of new filings.',
   },
   {
-    q: 'Can I get a free sample report?',
-    a: 'Yes — contact us at sales@yourdomain.com and we will send you a demo compliance report for a publicly listed Ukrainian company so you can evaluate the format and depth of our analysis before purchasing.',
+    q: 'Can I see a sample report before buying?',
+    a: (
+      <>
+        Yes — download our{' '}
+        <a
+          href="/samples/sample-report-nova-post-en.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-brand-600 underline hover:text-brand-700 transition-colors"
+        >
+          sample compliance report
+        </a>{' '}
+        for Nova Post (Нова Пошта). It shows the full format including sanctions screening,
+        risk scoring, ownership structure, and financial analysis. No sign-up required.
+      </>
+    ),
   },
   {
     q: 'Does this support CSDDD due diligence?',
