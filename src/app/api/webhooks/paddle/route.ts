@@ -109,9 +109,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       case 'transaction.completed': {
         const tx         = event.data as unknown as PaddleTransactionData;
         const customData = tx.custom_data ?? {};
-        const userId     = customData.userId   ?? null;
-        const edrpou     = customData.edrpou   ?? null;
-        const language   = customData.language ?? 'en';
+        // Treat empty string the same as absent (Paddle checkout sends '' for guests)
+        const userId     = customData.userId   || null;
+        const edrpou     = customData.edrpou   || null;
+        const language   = customData.language || 'en';
         const customerId = tx.customer_id;
 
         // Debug: log the fields where Paddle puts customer identity
@@ -130,8 +131,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }
 
         console.log('[paddle/webhook] Extracted email:', customerEmail);
-        console.log('[paddle/webhook] transaction.completed — id:', tx.id, '| edrpou:', edrpou, '| email:', customerEmail);
+        console.log('[paddle/webhook] transaction.completed — id:', tx.id, '| edrpou:', edrpou, '| userId:', userId ?? 'guest', '| email:', customerEmail);
 
+        // Persist paddle_customer_id on the profile (logged-in users only)
         if (userId && customerId) {
           const { error } = await supabase
             .from('profiles')
@@ -143,62 +145,87 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }
 
         if (edrpou) {
-          // SCENARIO 1: Direct report purchase with a specific company
-          console.log('[Paddle Webhook] Generating report for EDRPOU:', edrpou);
-          if (userId && customerEmail) {
-            const reportId = randomUUID();
-            const { error: insertErr } = await supabase
-              .from('reports')
-              .insert({ id: reportId, user_id: userId, edrpou, language, status: 'generating' });
+          // SCENARIO 1 — logged-in user buys a specific report (edrpou + userId)
+          // SCENARIO 2 — guest buys a specific report   (edrpou, no userId)
+          // Both: insert a report row and trigger PDF generation + email.
+          console.log('[paddle/webhook] Report purchase — edrpou:', edrpou, '| user:', userId ?? 'guest');
 
-            if (insertErr) {
-              console.error('[paddle/webhook] Failed to insert report row:', insertErr.message);
-            } else {
-              console.log('[paddle/webhook] Firing report generation — reportId:', reportId);
-              void generateReportAsync({ reportId, edrpou, language, userId, email: customerEmail });
-            }
+          const reportId = randomUUID();
+          const { error: insertErr } = await supabase
+            .from('reports')
+            .insert({
+              id:             reportId,
+              user_id:        userId,        // null for guests — allowed by schema
+              customer_email: customerEmail, // used to surface guest reports in dashboard
+              edrpou,
+              company_name:   'Generating…',
+              language,
+              status:         'generating',
+            });
+
+          if (insertErr) {
+            console.error('[paddle/webhook] Failed to insert report row:', insertErr.message);
+          } else if (customerEmail) {
+            console.log('[paddle/webhook] Firing report generation — reportId:', reportId);
+            void generateReportAsync({
+              reportId,
+              edrpou,
+              language,
+              userId:  userId ?? undefined,  // undefined → 'guest' path in storage
+              email:   customerEmail,
+            });
+          } else {
+            console.warn('[paddle/webhook] Report row created but no customer email — cannot send; reportId:', reportId);
           }
-        } else if (customerEmail) {
-          // SCENARIO 2: Report credit purchase from pricing page (no EDRPOU)
-          console.log('[Paddle Webhook] Credit purchase — no EDRPOU, adding credit for:', customerEmail);
 
-          // Look up the Supabase auth user by email (bypasses RLS, works without profile.email column)
+        } else {
+          // SCENARIO 3 — no edrpou: credit or subscription purchase from pricing page
+          if (!customerEmail) {
+            console.warn('[paddle/webhook] No email and no edrpou — nothing to do for tx:', tx.id);
+            break;
+          }
+
+          console.log('[paddle/webhook] Credit purchase — no EDRPOU, adding credit for:', customerEmail);
+
+          // Look up the Supabase auth user by email (bypasses RLS)
           const { data: { users } } = await supabase.auth.admin.listUsers();
           const matchedUser = users?.find(u => u.email === customerEmail) ?? null;
 
-          if (matchedUser) {
-            const priceId = tx.items?.[0]?.price?.id;
-            if (priceId === process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT) {
-              // Try RPC first; fall back to fetch-then-update if the function doesn't exist
-              const { error: rpcErr } = await supabase
-                .rpc('increment_reports', { user_id: matchedUser.id, amount: 1 });
+          if (!matchedUser) {
+            console.warn('[paddle/webhook] No matching auth user for email:', customerEmail, '— credits not assigned');
+            break;
+          }
 
-              if (!rpcErr) {
-                console.log('[Paddle Webhook] +1 credit (via RPC) for:', customerEmail);
+          const priceId = tx.items?.[0]?.price?.id;
+          if (priceId === process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT) {
+            // Try RPC first; fall back to fetch-then-update if the function doesn't exist
+            const { error: rpcErr } = await supabase
+              .rpc('increment_reports', { user_id: matchedUser.id, amount: 1 });
+
+            if (!rpcErr) {
+              console.log('[paddle/webhook] +1 credit (via RPC) for:', customerEmail);
+            } else {
+              console.warn('[paddle/webhook] RPC increment_reports failed, using fallback:', rpcErr.message);
+              const { data: profile } = await supabase
+                .from('profiles')
+                .select('reports_remaining')
+                .eq('id', matchedUser.id)
+                .single<{ reports_remaining: number }>();
+
+              const { error: updateErr } = await supabase
+                .from('profiles')
+                .update({ reports_remaining: (profile?.reports_remaining || 0) + 1 })
+                .eq('id', matchedUser.id);
+
+              if (updateErr) {
+                console.error('[paddle/webhook] Failed to add report credit (fallback):', updateErr.message);
               } else {
-                console.warn('[paddle/webhook] RPC increment_reports failed, using fallback:', rpcErr.message);
-                const { data: profile } = await supabase
-                  .from('profiles')
-                  .select('reports_remaining')
-                  .eq('id', matchedUser.id)
-                  .single<{ reports_remaining: number }>();
-
-                const { error: updateErr } = await supabase
-                  .from('profiles')
-                  .update({ reports_remaining: (profile?.reports_remaining || 0) + 1 })
-                  .eq('id', matchedUser.id);
-
-                if (updateErr) {
-                  console.error('[paddle/webhook] Failed to add report credit (fallback):', updateErr.message);
-                } else {
-                  console.log('[Paddle Webhook] +1 credit (fallback) for:', customerEmail);
-                }
+                console.log('[paddle/webhook] +1 credit (fallback) for:', customerEmail);
               }
             }
-            // Subscription plans are handled by subscription.created event
-          } else {
-            console.warn('[paddle/webhook] No matching auth user found for email:', customerEmail);
           }
+          // Subscription plans (starter / professional / enterprise) are handled
+          // by subscription.created — no action needed here for those price IDs.
         }
         break;
       }

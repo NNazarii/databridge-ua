@@ -222,10 +222,11 @@ function buildDemoReportData(
 export async function generateReport(params: {
   edrpou:   string;
   language: string;
-  userId:   string;
+  userId?:  string; // undefined / null for guest purchases
   reportId: string;
 }): Promise<{ pdfUrl: string; reportData: ReportData }> {
-  const { edrpou, language, userId, reportId } = params;
+  const { edrpou, language, reportId } = params;
+  const userId = params.userId || 'guest';
   const supabase = createSupabaseAdminClient();
 
   try {
@@ -282,7 +283,7 @@ export async function generateReportAsync(params: {
   reportId: string;
   edrpou:   string;
   language: string;
-  userId:   string;
+  userId?:  string; // undefined for guest purchases
   email:    string;
 }): Promise<void> {
   const { reportId, edrpou, language, userId, email } = params;
