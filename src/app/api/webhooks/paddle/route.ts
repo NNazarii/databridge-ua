@@ -19,11 +19,16 @@ interface PaddleWebhookEvent {
   data:        Record<string, unknown>;
 }
 
+interface PaddleTransactionItem {
+  price: { id: string };
+}
+
 interface PaddleTransactionData {
   id:          string;
   customer_id: string | null;
   custom_data: Record<string, string> | null;
   customer?:   { email?: string | null };
+  items?:      PaddleTransactionItem[];
 }
 
 interface PaddleSubscriptionItem {
@@ -122,18 +127,50 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           }
         }
 
-        // If this was a pay-per-report purchase, kick off report generation
-        if (userId && edrpou && email) {
-          const reportId = randomUUID();
-          const { error: insertErr } = await supabase
-            .from('reports')
-            .insert({ id: reportId, user_id: userId, edrpou, language, status: 'generating' });
+        if (edrpou) {
+          // SCENARIO 1: Direct report purchase with a specific company
+          console.log('[Paddle Webhook] Generating report for EDRPOU:', edrpou);
+          if (userId && email) {
+            const reportId = randomUUID();
+            const { error: insertErr } = await supabase
+              .from('reports')
+              .insert({ id: reportId, user_id: userId, edrpou, language, status: 'generating' });
 
-          if (insertErr) {
-            console.error('[paddle/webhook] Failed to insert report row:', insertErr.message);
-          } else {
-            console.log('[paddle/webhook] Firing report generation — reportId:', reportId);
-            void generateReportAsync({ reportId, edrpou, language, userId, email });
+            if (insertErr) {
+              console.error('[paddle/webhook] Failed to insert report row:', insertErr.message);
+            } else {
+              console.log('[paddle/webhook] Firing report generation — reportId:', reportId);
+              void generateReportAsync({ reportId, edrpou, language, userId, email });
+            }
+          }
+        } else {
+          // SCENARIO 2: Report credit purchase from pricing page (no EDRPOU)
+          console.log('[Paddle Webhook] Credit purchase — no EDRPOU, adding credit for:', email);
+
+          if (email) {
+            const { data: profile } = await supabase
+              .from('profiles')
+              .select('id, reports_remaining')
+              .eq('email', email)
+              .single<{ id: string; reports_remaining: number }>();
+
+            if (profile) {
+              const priceId = tx.items?.[0]?.price?.id;
+              if (priceId === process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT) {
+                const { error } = await supabase
+                  .from('profiles')
+                  .update({ reports_remaining: (profile.reports_remaining || 0) + 1 })
+                  .eq('id', profile.id);
+                if (error) {
+                  console.error('[paddle/webhook] Failed to add report credit:', error.message);
+                } else {
+                  console.log('[Paddle Webhook] Credit added for:', email);
+                }
+              }
+              // Subscription plans are handled by subscription.created event
+            } else {
+              console.warn('[paddle/webhook] No profile found for email:', email);
+            }
           }
         }
         break;

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Check, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { PaddleCheckoutButton } from '@/components/paddle-checkout';
+import { createSupabaseServer } from '@/lib/supabase';
 
 export const metadata: Metadata = {
   title: 'Pricing — DataBridge UA',
@@ -106,7 +107,7 @@ const CARDS: Card[] = [
   },
 ];
 
-function PlanCard({ card }: { card: Card }) {
+function PlanCard({ card, userEmail }: { card: Card; userEmail?: string }) {
   const hl = card.highlighted;
   return (
     <div className={`relative flex flex-col rounded-2xl ${hl ? 'py-10 px-8' : 'py-8 px-8'} ${
@@ -154,6 +155,7 @@ function PlanCard({ card }: { card: Card }) {
         <PaddleCheckoutButton
           priceId={card.priceId}
           label={card.cta}
+          userEmail={userEmail}
           className={`inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-sm transition-all duration-200 w-full disabled:opacity-60 disabled:cursor-not-allowed ${
             hl ? 'bg-white text-brand-700 hover:bg-brand-50' : 'btn-primary'
           }`}
@@ -173,7 +175,11 @@ function PlanCard({ card }: { card: Card }) {
   );
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const supabase = await createSupabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  const userEmail = user?.email ?? undefined;
+
   return (
     <>
       <Navbar />
@@ -197,7 +203,7 @@ export default function PricingPage() {
         {/* Plan cards */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-center">
-            {CARDS.map(card => <PlanCard key={card.id} card={card} />)}
+            {CARDS.map(card => <PlanCard key={card.id} card={card} userEmail={userEmail} />)}
           </div>
           <p className="text-center text-xs text-surface-400 mt-6">
             All prices in EUR, exclusive of VAT where applicable. Subscriptions billed monthly. Cancel anytime.
