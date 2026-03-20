@@ -24,11 +24,14 @@ interface PaddleTransactionItem {
 }
 
 interface PaddleTransactionData {
-  id:          string;
-  customer_id: string | null;
-  custom_data: Record<string, string> | null;
-  customer?:   { email?: string | null };
-  items?:      PaddleTransactionItem[];
+  id:               string;
+  customer_id:      string | null;
+  custom_data:      Record<string, string> | null;
+  customer?:        { id?: string | null; email?: string | null };
+  customer_email?:  string | null;
+  checkout?:        { customer?: { email?: string | null } };
+  billing_details?: { email?: string | null };
+  items?:           PaddleTransactionItem[];
 }
 
 interface PaddleSubscriptionItem {
@@ -113,9 +116,20 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         const edrpou     = customData.edrpou   ?? null;
         const language   = customData.language ?? 'en';
         const customerId = tx.customer_id;
-        const email      = tx.customer?.email  ?? null;
 
-        console.log('[paddle/webhook] transaction.completed — id:', tx.id, '| edrpou:', edrpou);
+        // Debug: log the full event shape so we can see where Paddle puts the email
+        console.log('[paddle/webhook] Full event data keys:', Object.keys(event.data));
+        console.log('[paddle/webhook] Customer object:', JSON.stringify(tx.customer));
+
+        // Try every known path Paddle uses for the customer email
+        const customerEmail =
+          tx.customer?.email ||
+          tx.customer_email ||
+          tx.checkout?.customer?.email ||
+          tx.billing_details?.email ||
+          null;
+
+        console.log('[paddle/webhook] transaction.completed — id:', tx.id, '| edrpou:', edrpou, '| email:', customerEmail);
 
         if (userId && customerId) {
           const { error } = await supabase
@@ -130,7 +144,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         if (edrpou) {
           // SCENARIO 1: Direct report purchase with a specific company
           console.log('[Paddle Webhook] Generating report for EDRPOU:', edrpou);
-          if (userId && email) {
+          if (userId && customerEmail) {
             const reportId = randomUUID();
             const { error: insertErr } = await supabase
               .from('reports')
@@ -140,37 +154,49 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
               console.error('[paddle/webhook] Failed to insert report row:', insertErr.message);
             } else {
               console.log('[paddle/webhook] Firing report generation — reportId:', reportId);
-              void generateReportAsync({ reportId, edrpou, language, userId, email });
+              void generateReportAsync({ reportId, edrpou, language, userId, email: customerEmail });
             }
           }
-        } else {
+        } else if (customerEmail) {
           // SCENARIO 2: Report credit purchase from pricing page (no EDRPOU)
-          console.log('[Paddle Webhook] Credit purchase — no EDRPOU, adding credit for:', email);
+          console.log('[Paddle Webhook] Credit purchase — no EDRPOU, adding credit for:', customerEmail);
 
-          if (email) {
-            const { data: profile } = await supabase
-              .from('profiles')
-              .select('id, reports_remaining')
-              .eq('email', email)
-              .single<{ id: string; reports_remaining: number }>();
+          // Look up the Supabase auth user by email (bypasses RLS, works without profile.email column)
+          const { data: { users } } = await supabase.auth.admin.listUsers();
+          const matchedUser = users?.find(u => u.email === customerEmail) ?? null;
 
-            if (profile) {
-              const priceId = tx.items?.[0]?.price?.id;
-              if (priceId === process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT) {
-                const { error } = await supabase
+          if (matchedUser) {
+            const priceId = tx.items?.[0]?.price?.id;
+            if (priceId === process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT) {
+              // Try RPC first; fall back to fetch-then-update if the function doesn't exist
+              const { error: rpcErr } = await supabase
+                .rpc('increment_reports', { user_id: matchedUser.id, amount: 1 });
+
+              if (!rpcErr) {
+                console.log('[Paddle Webhook] +1 credit (via RPC) for:', customerEmail);
+              } else {
+                console.warn('[paddle/webhook] RPC increment_reports failed, using fallback:', rpcErr.message);
+                const { data: profile } = await supabase
                   .from('profiles')
-                  .update({ reports_remaining: (profile.reports_remaining || 0) + 1 })
-                  .eq('id', profile.id);
-                if (error) {
-                  console.error('[paddle/webhook] Failed to add report credit:', error.message);
+                  .select('reports_remaining')
+                  .eq('id', matchedUser.id)
+                  .single<{ reports_remaining: number }>();
+
+                const { error: updateErr } = await supabase
+                  .from('profiles')
+                  .update({ reports_remaining: (profile?.reports_remaining || 0) + 1 })
+                  .eq('id', matchedUser.id);
+
+                if (updateErr) {
+                  console.error('[paddle/webhook] Failed to add report credit (fallback):', updateErr.message);
                 } else {
-                  console.log('[Paddle Webhook] Credit added for:', email);
+                  console.log('[Paddle Webhook] +1 credit (fallback) for:', customerEmail);
                 }
               }
-              // Subscription plans are handled by subscription.created event
-            } else {
-              console.warn('[paddle/webhook] No profile found for email:', email);
             }
+            // Subscription plans are handled by subscription.created event
+          } else {
+            console.warn('[paddle/webhook] No matching auth user found for email:', customerEmail);
           }
         }
         break;
