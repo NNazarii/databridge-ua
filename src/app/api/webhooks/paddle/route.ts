@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { randomUUID } from 'crypto';
 import { createSupabaseAdminClient } from '@/lib/supabase';
-import { getPlanByPriceId, PLAN_QUOTAS } from '@/lib/paddle';
+import { paddle, getPlanByPriceId, PLAN_QUOTAS } from '@/lib/paddle';
 import { generateReportAsync } from '@/lib/services/report-generator';
 
 // Full Node.js runtime — required for crypto + Supabase admin client
@@ -27,11 +27,7 @@ interface PaddleTransactionData {
   id:               string;
   customer_id:      string | null;
   custom_data:      Record<string, string> | null;
-  customer?:        { id?: string | null; email?: string | null };
-  customer_email?:  string | null;
-  checkout?:        { customer?: { email?: string | null } };
   billing_details?: { email?: string | null };
-  receipt_data?:    { email?: string | null };
   items?:           PaddleTransactionItem[];
 }
 
@@ -120,12 +116,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
         // Debug: log the fields where Paddle puts customer identity
         console.log('[paddle/webhook] billing_details:', JSON.stringify(tx.billing_details));
-        console.log('[paddle/webhook] customer_id:', tx.customer_id);
+        console.log('[paddle/webhook] customer_id:', customerId);
 
-        const customerEmail =
-          tx.billing_details?.email ||
-          tx.receipt_data?.email ||
-          null;
+        let customerEmail: string | null = null;
+        if (customerId) {
+          try {
+            const customer = await paddle.customers.get(customerId);
+            customerEmail = customer.email || null;
+            console.log('[paddle/webhook] Customer email from API:', customerEmail);
+          } catch (err) {
+            console.error('[paddle/webhook] Failed to fetch customer:', err);
+          }
+        }
 
         console.log('[paddle/webhook] Extracted email:', customerEmail);
         console.log('[paddle/webhook] transaction.completed — id:', tx.id, '| edrpou:', edrpou, '| email:', customerEmail);
