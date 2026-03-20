@@ -31,6 +31,7 @@ interface PaddleTransactionData {
   customer_email?:  string | null;
   checkout?:        { customer?: { email?: string | null } };
   billing_details?: { email?: string | null };
+  receipt_data?:    { email?: string | null };
   items?:           PaddleTransactionItem[];
 }
 
@@ -117,18 +118,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         const language   = customData.language ?? 'en';
         const customerId = tx.customer_id;
 
-        // Debug: log the full event shape so we can see where Paddle puts the email
-        console.log('[paddle/webhook] Full event data keys:', Object.keys(event.data));
-        console.log('[paddle/webhook] Customer object:', JSON.stringify(tx.customer));
+        // Debug: log the fields where Paddle puts customer identity
+        console.log('[paddle/webhook] billing_details:', JSON.stringify(tx.billing_details));
+        console.log('[paddle/webhook] customer_id:', tx.customer_id);
 
-        // Try every known path Paddle uses for the customer email
         const customerEmail =
-          tx.customer?.email ||
-          tx.customer_email ||
-          tx.checkout?.customer?.email ||
           tx.billing_details?.email ||
+          tx.receipt_data?.email ||
           null;
 
+        console.log('[paddle/webhook] Extracted email:', customerEmail);
         console.log('[paddle/webhook] transaction.completed — id:', tx.id, '| edrpou:', edrpou, '| email:', customerEmail);
 
         if (userId && customerId) {
