@@ -1,13 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { AlertTriangle, ChevronDown, Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { AlertTriangle, ChevronDown, Loader2, CheckCircle } from 'lucide-react';
 import { PaddleCheckoutButton } from '@/components/paddle-checkout';
 import { getRiskHex, getRiskColor, getRiskBgColor, formatDate, formatUAH } from '@/lib/utils';
+import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import type { CompanyData, RiskScore, RiskLevel } from '@/types';
 
 interface ReportPreviewProps { edrpou: string }
 interface Payload { company: CompanyData; riskScore: RiskScore }
+interface UserProfile { userId: string; email: string; reportsRemaining: number }
 
 // ── Gauge SVG ────────────────────────────────────────────────
 function RiskGauge({ score, level }: { score: number; level: RiskLevel }) {
@@ -85,10 +88,17 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 
 // ── Main component ───────────────────────────────────────────
 export default function ReportPreview({ edrpou }: ReportPreviewProps) {
+  const router = useRouter();
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lang, setLang] = useState<'en' | 'pl' | 'de'>('en');
+
+  // User profile — null while loading, undefined once confirmed unauthenticated
+  const [userProfile, setUserProfile] = useState<UserProfile | null | undefined>(null);
+  const [generating, setGenerating] = useState(false);
+  const [generated, setGenerated] = useState(false);
+  const [generateError, setGenerateError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -103,6 +113,47 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
       .catch(() => setError('Network error'))
       .finally(() => setLoading(false));
   }, [edrpou]);
+
+  // Fetch auth user + profile credits
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) { setUserProfile(undefined); return; }
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('reports_remaining')
+        .eq('id', user.id)
+        .single<{ reports_remaining: number }>();
+      setUserProfile({
+        userId: user.id,
+        email: user.email ?? '',
+        reportsRemaining: profile?.reports_remaining ?? 0,
+      });
+    });
+  }, []);
+
+  async function handleGenerateWithCredit() {
+    setGenerating(true);
+    setGenerateError(null);
+    try {
+      const res = await fetch('/api/reports/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ edrpou, language: lang }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setGenerateError(json.error ?? 'Failed to start report generation');
+      } else {
+        setGenerated(true);
+        setTimeout(() => router.push('/dashboard'), 2000);
+      }
+    } catch {
+      setGenerateError('Network error. Please try again.');
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -227,7 +278,14 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
       {/* CTA */}
       <div className="bg-gradient-to-br from-brand-800 to-brand-950 rounded-2xl p-5 text-center">
         <p className="text-brand-200 text-sm mb-1">Full PDF Compliance Report</p>
-        <p className="text-white font-display text-2xl font-bold mb-1">€29 <span className="text-brand-300 text-sm font-normal">one-time</span></p>
+
+        {userProfile?.reportsRemaining && userProfile.reportsRemaining > 0 ? (
+          <p className="text-white font-display text-2xl font-bold mb-1">
+            {userProfile.reportsRemaining} <span className="text-brand-300 text-sm font-normal">credit{userProfile.reportsRemaining !== 1 ? 's' : ''} available</span>
+          </p>
+        ) : (
+          <p className="text-white font-display text-2xl font-bold mb-1">€29 <span className="text-brand-300 text-sm font-normal">one-time</span></p>
+        )}
         <p className="text-brand-300 text-xs mb-4">EN / PL / DE · Delivered within 24 h</p>
 
         {/* Language selector */}
@@ -246,12 +304,45 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
           ))}
         </div>
 
-        <PaddleCheckoutButton
-          priceId={process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT ?? ''}
-          label="Get Full Report — €29"
-          customData={{ edrpou: c.edrpou, language: lang }}
-          className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
-        />
+        {/* Success state */}
+        {generated ? (
+          <div className="flex items-center justify-center gap-2 bg-white/10 text-white rounded-xl px-6 py-3 text-sm font-semibold">
+            <CheckCircle className="w-4 h-4 text-green-400" aria-hidden="true" />
+            Report queued! Redirecting to dashboard…
+          </div>
+        ) : userProfile && userProfile.reportsRemaining > 0 ? (
+          /* Mode A — use a credit */
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={handleGenerateWithCredit}
+              disabled={generating}
+              className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
+            >
+              {generating ? (
+                <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Generating…</>
+              ) : (
+                'Generate Report (1 credit)'
+              )}
+            </button>
+            {generateError && (
+              <p className="text-red-300 text-xs">{generateError}</p>
+            )}
+          </div>
+        ) : (
+          /* Mode B — buy via Paddle */
+          <PaddleCheckoutButton
+            priceId={process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT ?? ''}
+            label="Get Full Report — €29"
+            customData={{
+              edrpou: c.edrpou,
+              language: lang,
+              ...(userProfile ? { userId: userProfile.userId } : {}),
+            }}
+            userEmail={userProfile?.email}
+            className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
+          />
+        )}
       </div>
     </div>
   );
