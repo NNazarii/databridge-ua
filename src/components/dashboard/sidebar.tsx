@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Shield, LayoutDashboard, FileText, Settings, LogOut } from 'lucide-react';
-import { createSupabaseBrowser } from '@/lib/supabase';
+import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 
 interface SidebarProps {
   userName: string;
@@ -35,7 +35,7 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
   const initials = userName.charAt(0).toUpperCase();
 
   async function handleLogout() {
-    const supabase = createSupabaseBrowser();
+    const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
     router.push('/');
     router.refresh();

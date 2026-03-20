@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ArrowRight, AlertTriangle, ChevronDown, Loader2 } from 'lucide-react';
-import Link from 'next/link';
+import { AlertTriangle, ChevronDown, Loader2 } from 'lucide-react';
+import { PaddleCheckoutButton } from '@/components/paddle-checkout';
 import { getRiskHex, getRiskColor, getRiskBgColor, formatDate, formatUAH } from '@/lib/utils';
 import type { CompanyData, RiskScore, RiskLevel } from '@/types';
 
@@ -246,13 +246,12 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
           ))}
         </div>
 
-        <Link
-          href={`/pricing?edrpou=${c.edrpou}&lang=${lang}`}
-          className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
-        >
-          Get Full Report
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </Link>
+        <PaddleCheckoutButton
+          priceId={process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT ?? ''}
+          label="Get Full Report — €29"
+          customData={{ edrpou: c.edrpou, language: lang }}
+          className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
+        />
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import PricingFaq from '@/components/marketing/pricing-faq';
 import Link from 'next/link';
 import { Check, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import { PaddleCheckoutButton } from '@/components/paddle-checkout';
 
 export const metadata: Metadata = {
   title: 'Pricing — DataBridge UA',
@@ -20,6 +21,7 @@ interface Card {
   features:    string[];
   cta:         string;
   ctaHref:     string;
+  priceId?:    string; // Paddle price ID; if absent, render a Link instead
   highlighted: boolean;
   badge?:      string;
 }
@@ -43,6 +45,7 @@ const CARDS: Card[] = [
     ],
     cta:         'Buy Report',
     ctaHref:     '/search',
+    priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT,
     highlighted: false,
   },
   {
@@ -58,8 +61,9 @@ const CARDS: Card[] = [
       'Email PDF delivery',
       'Priority email support',
     ],
-    cta:         'Start Free Trial',
+    cta:         'Get Started',
     ctaHref:     '/signup?plan=starter',
+    priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_STARTER,
     highlighted: false,
   },
   {
@@ -76,8 +80,9 @@ const CARDS: Card[] = [
       'Webhook notifications',
       'Dedicated support',
     ],
-    cta:         'Start Free Trial',
+    cta:         'Get Started',
     ctaHref:     '/signup?plan=professional',
+    priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_PROFESSIONAL,
     highlighted: true,
     badge:       'Most Popular',
   },
@@ -145,15 +150,25 @@ function PlanCard({ card }: { card: Card }) {
         ))}
       </ul>
 
-      <Link
-        href={card.ctaHref}
-        className={`inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-sm transition-all duration-200 ${
-          hl ? 'bg-white text-brand-700 hover:bg-brand-50' : 'btn-primary'
-        }`}
-      >
-        {card.cta}
-        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-      </Link>
+      {card.priceId ? (
+        <PaddleCheckoutButton
+          priceId={card.priceId}
+          label={card.cta}
+          className={`inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-sm transition-all duration-200 w-full disabled:opacity-60 disabled:cursor-not-allowed ${
+            hl ? 'bg-white text-brand-700 hover:bg-brand-50' : 'btn-primary'
+          }`}
+        />
+      ) : (
+        <Link
+          href={card.ctaHref}
+          className={`inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-sm transition-all duration-200 ${
+            hl ? 'bg-white text-brand-700 hover:bg-brand-50' : 'btn-primary'
+          }`}
+        >
+          {card.cta}
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Link>
+      )}
     </div>
   );
 }

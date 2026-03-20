@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ['pdf-lib', 'fontkit'],
+  outputFileTracingIncludes: {
+    '/api/**': ['./src/lib/fonts/**/*'],
+  },
 };
 
 export default nextConfig;

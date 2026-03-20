@@ -1,0 +1,242 @@
+import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
+import { randomUUID } from 'crypto';
+import { createSupabaseAdminClient } from '@/lib/supabase';
+import { getPlanByPriceId, PLAN_QUOTAS } from '@/lib/paddle';
+import { generateReportAsync } from '@/lib/services/report-generator';
+
+// Full Node.js runtime — required for crypto + Supabase admin client
+export const runtime = 'nodejs';
+
+const WEBHOOK_SECRET = process.env.PADDLE_WEBHOOK_SECRET ?? '';
+
+// ── Raw Paddle webhook payload types (snake_case JSON, not SDK types) ─────────
+
+interface PaddleWebhookEvent {
+  event_type:  string;
+  event_id:    string;
+  occurred_at: string;
+  data:        Record<string, unknown>;
+}
+
+interface PaddleTransactionData {
+  id:          string;
+  customer_id: string | null;
+  custom_data: Record<string, string> | null;
+  customer?:   { email?: string | null };
+}
+
+interface PaddleSubscriptionItem {
+  price: { id: string };
+}
+
+interface PaddleSubscriptionData {
+  id:          string;
+  status:      string;
+  customer_id: string;
+  items:       PaddleSubscriptionItem[];
+}
+
+// ── HMAC-SHA256 signature verification ────────────────────────────────────────
+// Paddle signature header format: "ts=<unix>;h1=<hex>"
+// Signed payload: "<ts>:<rawBody>"
+
+function verifySignature(rawBody: string, header: string, secret: string): boolean {
+  const parts: Record<string, string> = {};
+  for (const segment of header.split(';')) {
+    const eq = segment.indexOf('=');
+    if (eq > 0) parts[segment.slice(0, eq)] = segment.slice(eq + 1);
+  }
+
+  const ts = parts['ts'];
+  const h1 = parts['h1'];
+  if (!ts || !h1) return false;
+
+  const signed   = `${ts}:${rawBody}`;
+  const expected = crypto.createHmac('sha256', secret).update(signed, 'utf8').digest('hex');
+
+  try {
+    return crypto.timingSafeEqual(
+      Buffer.from(expected, 'hex'),
+      Buffer.from(h1,       'hex'),
+    );
+  } catch {
+    return false;
+  }
+}
+
+// ── Webhook handler ───────────────────────────────────────────────────────────
+
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch (err) {
+    console.error('[paddle/webhook] Failed to read request body:', err);
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+  }
+
+  const signature = request.headers.get('paddle-signature') ?? '';
+
+  // Demo / local dev: skip verification if secret is not configured
+  if (!WEBHOOK_SECRET) {
+    console.warn('[paddle/webhook] PADDLE_WEBHOOK_SECRET not set — skipping signature verification');
+  } else if (!verifySignature(rawBody, signature, WEBHOOK_SECRET)) {
+    console.error('[paddle/webhook] Signature verification failed');
+    return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 400 });
+  }
+
+  let event: PaddleWebhookEvent;
+  try {
+    event = JSON.parse(rawBody) as PaddleWebhookEvent;
+  } catch (err) {
+    console.error('[paddle/webhook] Failed to parse JSON body:', err);
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
+
+  try {
+    // Admin client — webhooks arrive without user session cookies, so the
+    // anon client would be blocked by RLS. Admin client bypasses RLS safely.
+    const supabase = createSupabaseAdminClient();
+
+    switch (event.event_type) {
+
+      case 'transaction.completed': {
+        const tx         = event.data as unknown as PaddleTransactionData;
+        const customData = tx.custom_data ?? {};
+        const userId     = customData.userId   ?? null;
+        const edrpou     = customData.edrpou   ?? null;
+        const language   = customData.language ?? 'en';
+        const customerId = tx.customer_id;
+        const email      = tx.customer?.email  ?? null;
+
+        console.log('[paddle/webhook] transaction.completed — id:', tx.id, '| edrpou:', edrpou);
+
+        if (userId && customerId) {
+          const { error } = await supabase
+            .from('profiles')
+            .update({ paddle_customer_id: customerId })
+            .eq('id', userId);
+          if (error) {
+            console.error('[paddle/webhook] Failed to save paddle_customer_id:', error.message);
+          }
+        }
+
+        // If this was a pay-per-report purchase, kick off report generation
+        if (userId && edrpou && email) {
+          const reportId = randomUUID();
+          const { error: insertErr } = await supabase
+            .from('reports')
+            .insert({ id: reportId, user_id: userId, edrpou, language, status: 'generating' });
+
+          if (insertErr) {
+            console.error('[paddle/webhook] Failed to insert report row:', insertErr.message);
+          } else {
+            console.log('[paddle/webhook] Firing report generation — reportId:', reportId);
+            void generateReportAsync({ reportId, edrpou, language, userId, email });
+          }
+        }
+        break;
+      }
+
+      case 'subscription.created': {
+        const sub      = event.data as unknown as PaddleSubscriptionData;
+        const priceId  = sub.items[0]?.price?.id ?? '';
+        const planName = getPlanByPriceId(priceId);
+        const quota    = PLAN_QUOTAS[planName] ?? 0;
+
+        console.log('[paddle/webhook] subscription.created — id:', sub.id, '| plan:', planName);
+
+        const { data: profile, error: findErr } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('paddle_customer_id', sub.customer_id)
+          .single<{ id: string }>();
+
+        if (findErr || !profile) {
+          console.error('[paddle/webhook] Profile not found for customer_id:', sub.customer_id, findErr?.message);
+          break;
+        }
+
+        const [updateErr, insertErr] = await Promise.all([
+          supabase
+            .from('profiles')
+            .update({ plan: planName, reports_remaining: quota })
+            .eq('id', profile.id)
+            .then((r) => r.error),
+          supabase
+            .from('subscriptions')
+            .insert({
+              user_id:                profile.id,
+              paddle_subscription_id: sub.id,
+              plan:                   planName,
+              status:                 'active',
+            })
+            .then((r) => r.error),
+        ]);
+
+        if (updateErr) console.error('[paddle/webhook] Failed to update profile plan:', updateErr.message);
+        if (insertErr) console.error('[paddle/webhook] Failed to insert subscription:', insertErr.message);
+        break;
+      }
+
+      case 'subscription.updated': {
+        const sub      = event.data as unknown as PaddleSubscriptionData;
+        const priceId  = sub.items[0]?.price?.id ?? '';
+        const planName = getPlanByPriceId(priceId);
+
+        console.log('[paddle/webhook] subscription.updated — id:', sub.id, '| status:', sub.status);
+
+        const { error } = await supabase
+          .from('subscriptions')
+          .update({ status: sub.status, plan: planName })
+          .eq('paddle_subscription_id', sub.id);
+
+        if (error) console.error('[paddle/webhook] Failed to update subscription:', error.message);
+        break;
+      }
+
+      case 'subscription.canceled': {
+        const sub = event.data as unknown as PaddleSubscriptionData;
+
+        console.log('[paddle/webhook] subscription.canceled — id:', sub.id);
+
+        const { data: existingSub, error: findErr } = await supabase
+          .from('subscriptions')
+          .select('user_id')
+          .eq('paddle_subscription_id', sub.id)
+          .single<{ user_id: string }>();
+
+        if (findErr || !existingSub) {
+          console.error('[paddle/webhook] Subscription not found:', sub.id, findErr?.message);
+          break;
+        }
+
+        const [profileErr, subErr] = await Promise.all([
+          supabase
+            .from('profiles')
+            .update({ plan: 'free', reports_remaining: 0 })
+            .eq('id', existingSub.user_id)
+            .then((r) => r.error),
+          supabase
+            .from('subscriptions')
+            .update({ status: 'canceled' })
+            .eq('paddle_subscription_id', sub.id)
+            .then((r) => r.error),
+        ]);
+
+        if (profileErr) console.error('[paddle/webhook] Failed to downgrade profile:', profileErr.message);
+        if (subErr)     console.error('[paddle/webhook] Failed to cancel subscription:', subErr.message);
+        break;
+      }
+
+      default:
+        console.log('[paddle/webhook] Unhandled event type:', event.event_type);
+    }
+  } catch (err) {
+    console.error('[paddle/webhook] Unhandled error processing event:', err);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+
+  return NextResponse.json({ received: true }, { status: 200 });
+}
