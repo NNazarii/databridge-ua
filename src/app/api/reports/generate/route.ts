@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { randomUUID } from 'crypto';
 import { GenerateReportSchema } from '@/lib/schemas';
-import { generateReportAsync } from '@/lib/services/report-generator';
-import { createSupabaseServer } from '@/lib/supabase';
+import { generateReport } from '@/lib/services/report-generator';
+import { sendReportEmail } from '@/lib/services/email';
+import { createSupabaseServer, createSupabaseAdminClient } from '@/lib/supabase';
 import type { ApiResponse } from '@/types';
 
 // Node.js runtime required — generateReportAsync reads font files via fs
@@ -85,11 +86,39 @@ export async function POST(
     return NextResponse.json({ success: false, error: 'Failed to create report' }, { status: 500 });
   }
 
-  // Fire-and-forget — generate PDF, upload, update DB, send email
-  const email = user.email ?? '';
-  void generateReportAsync({ reportId, edrpou, language, userId: user.id, email });
-
   console.log('[reports/generate] Report queued — reportId:', reportId, '| edrpou:', edrpou);
 
-  return NextResponse.json({ success: true, data: { reportId, status: 'generating' } });
+  const response = NextResponse.json({ success: true, data: { reportId, status: 'generating' } });
+
+  // after() keeps the serverless function alive after the response is sent —
+  // required on Vercel where void fire-and-forget is killed immediately.
+  const supabaseAdmin = createSupabaseAdminClient();
+  after(async () => {
+    try {
+      const { reportData } = await generateReport({ edrpou, language, userId: user.id, reportId });
+
+      if (user.email) {
+        await sendReportEmail({
+          to:           user.email,
+          companyName:  reportData.companyName,
+          edrpou:       reportData.edrpou,
+          riskScore:    reportData.riskScore,
+          riskLevel:    reportData.riskLevel as 'low' | 'medium' | 'high' | 'critical',
+          keyFindings:  reportData.keyFindings,
+          downloadUrl:  `${process.env.NEXT_PUBLIC_APP_URL ?? ''}/api/reports/download/${reportId}`,
+          dashboardUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? ''}/dashboard`,
+        });
+      }
+
+      console.log('[reports/generate] Report completed:', reportId);
+    } catch (err) {
+      console.error('[reports/generate] Generation failed:', err);
+      await supabaseAdmin
+        .from('reports')
+        .update({ status: 'failed' })
+        .eq('id', reportId);
+    }
+  });
+
+  return response;
 }

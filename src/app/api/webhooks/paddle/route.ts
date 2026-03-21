@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import crypto from 'crypto';
 import { randomUUID } from 'crypto';
 import { createSupabaseAdminClient } from '@/lib/supabase';
@@ -167,12 +167,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             console.error('[paddle/webhook] Failed to insert report row:', insertErr.message);
           } else if (customerEmail) {
             console.log('[paddle/webhook] Firing report generation — reportId:', reportId);
-            void generateReportAsync({
-              reportId,
-              edrpou,
-              language,
-              userId:  userId ?? undefined,  // undefined → 'guest' path in storage
-              email:   customerEmail,
+            after(async () => {
+              await generateReportAsync({
+                reportId,
+                edrpou,
+                language,
+                userId: userId ?? undefined,  // undefined → 'guest' path in storage
+                email:  customerEmail,
+              });
             });
           } else {
             console.warn('[paddle/webhook] Report row created but no customer email — cannot send; reportId:', reportId);
