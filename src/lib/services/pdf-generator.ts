@@ -282,7 +282,7 @@ export async function generateReportPDF(reportData: ReportData): Promise<Uint8Ar
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   pdfDoc.registerFontkit(fontkit as any);
 
-  const fontsDir     = path.join(process.cwd(), 'src/lib/fonts');
+  const fontsDir     = path.join(process.cwd(), 'public', 'fonts');
   const regularBytes = fs.readFileSync(path.join(fontsDir, 'Roboto-Regular.ttf'));
   const boldBytes    = fs.readFileSync(path.join(fontsDir, 'Roboto-Bold.ttf'));
 
