@@ -1,7 +1,6 @@
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import fs   from 'fs';
-import path from 'path';
+import { ROBOTO_REGULAR, ROBOTO_BOLD } from '@/lib/fonts/embedded-fonts';
 
 // ── ReportData interface ──────────────────────────────────────
 
@@ -282,12 +281,8 @@ export async function generateReportPDF(reportData: ReportData): Promise<Uint8Ar
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   pdfDoc.registerFontkit(fontkit as any);
 
-  const fontsDir     = path.join(process.cwd(), 'public', 'fonts');
-  const regularBytes = fs.readFileSync(path.join(fontsDir, 'Roboto-Regular.ttf'));
-  const boldBytes    = fs.readFileSync(path.join(fontsDir, 'Roboto-Bold.ttf'));
-
-  const regularFont = await pdfDoc.embedFont(regularBytes);
-  const boldFont    = await pdfDoc.embedFont(boldBytes);
+  const regularFont = await pdfDoc.embedFont(ROBOTO_REGULAR);
+  const boldFont    = await pdfDoc.embedFont(ROBOTO_BOLD);
   const fonts: Fonts = { regular: regularFont, bold: boldFont };
 
   const dateFormatted = new Date(reportData.generatedAt).toLocaleDateString('en-GB', {
