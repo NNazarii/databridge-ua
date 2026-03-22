@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { AlertTriangle, ChevronDown, Loader2, CheckCircle } from 'lucide-react';
 import { PaddleCheckoutButton } from '@/components/paddle-checkout';
 import { getRiskHex, getRiskColor, getRiskBgColor, formatDate, formatUAH } from '@/lib/utils';
@@ -279,12 +280,18 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
       <div className="bg-gradient-to-br from-brand-800 to-brand-950 rounded-2xl p-5 text-center">
         <p className="text-brand-200 text-sm mb-1">Full PDF Compliance Report</p>
 
-        {userProfile?.reportsRemaining && userProfile.reportsRemaining > 0 ? (
-          <p className="text-white font-display text-2xl font-bold mb-1">
-            {userProfile.reportsRemaining} <span className="text-brand-300 text-sm font-normal">credit{userProfile.reportsRemaining !== 1 ? 's' : ''} available</span>
+        {/* Price / credit balance line */}
+        {userProfile && userProfile.reportsRemaining > 0 ? (
+          <p className="text-white font-display text-2xl font-bold mb-0.5">
+            {userProfile.reportsRemaining}
+            <span className="text-brand-300 text-sm font-normal ml-1.5">
+              report credit{userProfile.reportsRemaining !== 1 ? 's' : ''} available
+            </span>
           </p>
         ) : (
-          <p className="text-white font-display text-2xl font-bold mb-1">€29 <span className="text-brand-300 text-sm font-normal">one-time</span></p>
+          <p className="text-white font-display text-2xl font-bold mb-0.5">
+            €29 <span className="text-brand-300 text-sm font-normal">one-time</span>
+          </p>
         )}
         <p className="text-brand-300 text-xs mb-4">EN / PL / DE · Delivered within 24 h</p>
 
@@ -310,8 +317,16 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
             <CheckCircle className="w-4 h-4 text-green-400" aria-hidden="true" />
             Report queued! Redirecting to dashboard…
           </div>
+
+        ) : userProfile === null ? (
+          /* Still resolving auth — show disabled placeholder */
+          <button disabled className="inline-flex items-center justify-center gap-2 bg-white/60 text-brand-700 font-semibold text-sm px-6 py-3 rounded-xl w-full cursor-not-allowed">
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            Loading…
+          </button>
+
         ) : userProfile && userProfile.reportsRemaining > 0 ? (
-          /* Mode A — use a credit */
+          /* Mode A — logged in, has credits */
           <div className="flex flex-col gap-2">
             <button
               type="button"
@@ -319,29 +334,44 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
               disabled={generating}
               className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
             >
-              {generating ? (
-                <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Generating…</>
-              ) : (
-                'Generate Report (1 credit)'
-              )}
+              {generating
+                ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Generating…</>
+                : 'Generate Report (1 credit)'}
             </button>
-            {generateError && (
-              <p className="text-red-300 text-xs">{generateError}</p>
-            )}
+            {generateError && <p className="text-red-300 text-xs">{generateError}</p>}
           </div>
+
+        ) : userProfile ? (
+          /* Mode B — logged in, 0 credits */
+          <div className="flex flex-col gap-2">
+            <PaddleCheckoutButton
+              priceId={process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT ?? ''}
+              label="Buy Report — €29"
+              customData={{ edrpou: c.edrpou, language: lang, userId: userProfile.userId }}
+              userEmail={userProfile.email}
+              className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
+            />
+            <Link
+              href="/pricing"
+              className="text-brand-300 hover:text-white text-xs text-center transition-colors"
+            >
+              Subscribe for more reports →
+            </Link>
+          </div>
+
         ) : (
-          /* Mode B — buy via Paddle */
-          <PaddleCheckoutButton
-            priceId={process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT ?? ''}
-            label="Get Full Report — €29"
-            customData={{
-              edrpou: c.edrpou,
-              language: lang,
-              ...(userProfile ? { userId: userProfile.userId } : {}),
-            }}
-            userEmail={userProfile?.email}
-            className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
-          />
+          /* Mode C — guest (not logged in) */
+          <div className="flex flex-col gap-2">
+            <PaddleCheckoutButton
+              priceId={process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT ?? ''}
+              label="Buy Report — €29"
+              customData={{ edrpou: c.edrpou, language: lang }}
+              className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
+            />
+            <p className="text-brand-400 text-xs">
+              Report will be delivered to your email. No account needed.
+            </p>
+          </div>
         )}
       </div>
     </div>

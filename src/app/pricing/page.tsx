@@ -44,9 +44,8 @@ const CARDS: Card[] = [
       'Court cases & legal proceedings',
       'Available in EN / PL / DE',
     ],
-    cta:         'Buy Report',
+    cta:         'Search Company',
     ctaHref:     '/search',
-    priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT,
     highlighted: false,
   },
   {
@@ -107,8 +106,66 @@ const CARDS: Card[] = [
   },
 ];
 
-function PlanCard({ card, userEmail }: { card: Card; userEmail?: string }) {
+function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: string; isLoggedIn: boolean }) {
   const hl = card.highlighted;
+
+  const btnBase = `inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-sm transition-all duration-200 w-full`;
+  const btnHL   = `${btnBase} bg-white text-brand-700 hover:bg-brand-50`;
+  const btnPrimary = `${btnBase} btn-primary`;
+
+  // ── CTA per plan type ────────────────────────────────────────
+  let cta: React.ReactNode;
+
+  if (card.id === 'single') {
+    // Single report — purchase always starts from the company search page
+    cta = (
+      <div className="flex flex-col gap-2">
+        <Link href="/search" className={hl ? btnHL : btnPrimary}>
+          Search Company
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Link>
+        <p className={`text-xs text-center ${hl ? 'text-brand-400' : 'text-surface-400'}`}>
+          Find a company first, then purchase your report
+        </p>
+      </div>
+    );
+  } else if (card.id === 'enterprise') {
+    // Enterprise — always a contact link
+    cta = (
+      <Link href={card.ctaHref} className={hl ? btnHL : btnPrimary}>
+        {card.cta}
+        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+      </Link>
+    );
+  } else if (card.priceId) {
+    // Starter / Professional subscription
+    if (isLoggedIn) {
+      cta = (
+        <PaddleCheckoutButton
+          priceId={card.priceId}
+          label={card.cta}
+          userEmail={userEmail}
+          className={`${hl ? btnHL : btnPrimary} disabled:opacity-60 disabled:cursor-not-allowed`}
+        />
+      );
+    } else {
+      cta = (
+        <Link href={`/signup?redirect=/pricing`} className={hl ? btnHL : btnPrimary}>
+          Sign Up to Subscribe
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Link>
+      );
+    }
+  } else {
+    // Fallback plain link
+    cta = (
+      <Link href={card.ctaHref} className={hl ? btnHL : btnPrimary}>
+        {card.cta}
+        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+      </Link>
+    );
+  }
+
   return (
     <div className={`relative flex flex-col rounded-2xl ${hl ? 'py-10 px-8' : 'py-8 px-8'} ${
       hl
@@ -151,26 +208,7 @@ function PlanCard({ card, userEmail }: { card: Card; userEmail?: string }) {
         ))}
       </ul>
 
-      {card.priceId ? (
-        <PaddleCheckoutButton
-          priceId={card.priceId}
-          label={card.cta}
-          userEmail={userEmail}
-          className={`inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-sm transition-all duration-200 w-full disabled:opacity-60 disabled:cursor-not-allowed ${
-            hl ? 'bg-white text-brand-700 hover:bg-brand-50' : 'btn-primary'
-          }`}
-        />
-      ) : (
-        <Link
-          href={card.ctaHref}
-          className={`inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-sm transition-all duration-200 ${
-            hl ? 'bg-white text-brand-700 hover:bg-brand-50' : 'btn-primary'
-          }`}
-        >
-          {card.cta}
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </Link>
-      )}
+      {cta}
     </div>
   );
 }
@@ -178,7 +216,8 @@ function PlanCard({ card, userEmail }: { card: Card; userEmail?: string }) {
 export default async function PricingPage() {
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
-  const userEmail = user?.email ?? undefined;
+  const userEmail  = user?.email ?? undefined;
+  const isLoggedIn = !!user;
 
   return (
     <>
@@ -203,7 +242,7 @@ export default async function PricingPage() {
         {/* Plan cards */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-center">
-            {CARDS.map(card => <PlanCard key={card.id} card={card} userEmail={userEmail} />)}
+            {CARDS.map(card => <PlanCard key={card.id} card={card} userEmail={userEmail} isLoggedIn={isLoggedIn} />)}
           </div>
           <p className="text-center text-xs text-surface-400 mt-6">
             All prices in EUR, exclusive of VAT where applicable. Subscriptions billed monthly. Cancel anytime.
