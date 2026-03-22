@@ -145,7 +145,7 @@
     "mostPopular": "Найпопулярніший",
     "searchCompanyButton": "Пошук компанії →",
     "findCompanyFirst": "Знайдіть компанію спочатку, а потім придбайте звіт",
-    "getStarted": "Почати",
+    "getStarted": "Розпочати",
     "subscribe": "Підписатися",
     "signUpToSubscribe": "Зареєструватись для підписки →",
     "enterprise": "Корпоративний",
@@ -198,7 +198,11 @@
       "customIntegrations": "Користувацькі інтеграції даних",
       "sla": "SLA 99,9% час безвідмовної роботи",
       "accountManager": "Виділений менеджер по роботі з клієнтами"
-    }
+    },
+    "customPrice": "Індивідуально",
+    "contactForPricing": "Звʼяжіться для уточнення ціни",
+    "starterReports": "10 звітів / місяць",
+    "professionalReports": "50 звітів / місяць"
   },
   "dashboard": {
     "welcome": "З поверненням, {name}",

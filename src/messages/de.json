@@ -38,7 +38,7 @@
     "heroTitle": "Jedes ukrainische Unternehmen prüfen",
     "heroHighlight": "in 30 Sekunden",
     "heroDescription": "Automatisierte Compliance-Berichte mit Sanktionsprüfung, Risikobewertung und Eigentümeranalyse — für EU-Beschaffung, Banking und Rechtsteams.",
-    "searchPlaceholder": "Firmenname oder EDRPOU — z.B. \u201eНова Пошта\u201c oder 32945678",
+    "searchPlaceholder": "Firmenname oder EDRPOU — z.B. „Нова Пошта“ oder 32945678",
     "downloadSample": "Musterbericht herunterladen",
     "sampleNote": "Kostenlos · Keine Registrierung · Berichtsqualität prüfen",
     "sanctions": "OFAC · EU · UK-Sanktionen",
@@ -198,7 +198,11 @@
       "customIntegrations": "Benutzerdefinierte Datenintegrationen",
       "sla": "SLA 99,9 % Verfügbarkeit",
       "accountManager": "Dedizierter Account-Manager"
-    }
+    },
+    "customPrice": "Individuell",
+    "contactForPricing": "Preis auf Anfrage",
+    "starterReports": "10 Berichte / Monat",
+    "professionalReports": "50 Berichte / Monat"
   },
   "dashboard": {
     "welcome": "Willkommen zurück, {name}",

@@ -198,7 +198,11 @@
       "customIntegrations": "Custom data integrations",
       "sla": "SLA 99.9% uptime",
       "accountManager": "Dedicated account manager"
-    }
+    },
+    "customPrice": "Custom",
+    "contactForPricing": "Contact us for pricing",
+    "starterReports": "10 reports / month",
+    "professionalReports": "50 reports / month"
   },
   "dashboard": {
     "welcome": "Welcome back, {name}",

@@ -38,7 +38,7 @@
     "heroTitle": "Zweryfikuj każdą ukraińską firmę",
     "heroHighlight": "w 30 sekund",
     "heroDescription": "Automatyczne raporty compliance ze screeningiem sankcji, oceną ryzyka i analizą struktury właścicielskiej — dla zespołów zakupowych UE, banków i kancelarii prawnych.",
-    "searchPlaceholder": "Nazwa firmy lub EDRPOU — np. \u201eНова Пошта\u201c lub 32945678",
+    "searchPlaceholder": "Nazwa firmy lub EDRPOU — np. „Нова Пошта“ lub 32945678",
     "downloadSample": "Pobierz przykładowy raport",
     "sampleNote": "Bezpłatnie · Bez rejestracji · Sprawdź jakość raportu",
     "sanctions": "Sankcje OFAC · UE · Wielka Brytania",
@@ -198,7 +198,11 @@
       "customIntegrations": "Niestandardowe integracje danych",
       "sla": "SLA 99,9% dostępności",
       "accountManager": "Dedykowany opiekun klienta"
-    }
+    },
+    "customPrice": "Indywidualnie",
+    "contactForPricing": "Skontaktuj się w sprawie ceny",
+    "starterReports": "10 raportów / miesiąc",
+    "professionalReports": "50 raportów / miesiąc"
   },
   "dashboard": {
     "welcome": "Witaj ponownie, {name}",

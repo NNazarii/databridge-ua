@@ -13,37 +13,49 @@ export const metadata: Metadata = {
 };
 
 interface Card {
-  id:          string;
-  name:        string;
-  price:       string;
-  period:      string;
-  reports:     string;
-  description: string;
-  features:    string[];
-  cta:         string;
-  ctaHref:     string;
-  priceId?:    string; // Paddle price ID; if absent, render a Link instead
-  highlighted: boolean;
-  badge?:      string;
+  id:            string;
+  name:          string;
+  price:         string;       // numeric string like '€29', OR empty string for custom-priced plans
+  period:        string;
+  reports:       string;
+  description:   string;
+  features:      string[];
+  cta:           string;
+  ctaHref:       string;
+  priceId?:      string;       // Paddle price ID; if absent, render a Link instead
+  highlighted:   boolean;
+  badge?:        string;
+  customPricing: boolean;      // true = no numeric price, show contactForPricing instead
 }
 
-function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: string; isLoggedIn: boolean }) {
+// ── Plan card ───────────────────────────────────────────────────────────────
+
+function PlanCard({
+  card,
+  userEmail,
+  isLoggedIn,
+  contactForPricingLabel,
+}: {
+  card: Card;
+  userEmail?: string;
+  isLoggedIn: boolean;
+  contactForPricingLabel: string;
+}) {
   const hl = card.highlighted;
 
-  const btnBase = `inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold text-sm transition-all duration-200 w-full`;
-  const btnHL   = `${btnBase} bg-white text-brand-700 hover:bg-brand-50`;
+  const btnBase    = `inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm transition-all duration-200 w-full mt-auto`;
+  const btnHL      = `${btnBase} bg-white text-brand-700 hover:bg-brand-50`;
   const btnPrimary = `${btnBase} btn-primary`;
 
   // ── CTA per plan type ────────────────────────────────────────
   let cta: React.ReactNode;
 
   if (card.id === 'single') {
-    // Single report — purchase always starts from the company search page
     cta = (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 mt-auto">
         <Link href="/search" className={hl ? btnHL : btnPrimary}>
           {card.cta}
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
         </Link>
         <p className={`text-xs text-center ${hl ? 'text-brand-400' : 'text-surface-400'}`}>
           {card.description}
@@ -51,49 +63,44 @@ function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: str
       </div>
     );
   } else if (card.id === 'enterprise') {
-    // Enterprise — always a contact link
     cta = (
       <Link href={card.ctaHref} className={hl ? btnHL : btnPrimary}>
         {card.cta}
-        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
       </Link>
     );
   } else if (card.priceId) {
-    // Starter / Professional subscription
-    if (isLoggedIn) {
-      cta = (
-        <PaddleCheckoutButton
-          priceId={card.priceId}
-          label={card.cta}
-          userEmail={userEmail}
-          className={`${hl ? btnHL : btnPrimary} disabled:opacity-60 disabled:cursor-not-allowed`}
-        />
-      );
-    } else {
-      cta = (
-        <Link href={`/signup?redirect=/pricing`} className={hl ? btnHL : btnPrimary}>
-          {card.cta}
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </Link>
-      );
-    }
+    cta = isLoggedIn ? (
+      <PaddleCheckoutButton
+        priceId={card.priceId}
+        label={card.cta}
+        userEmail={userEmail}
+        className={`${hl ? btnHL : btnPrimary} disabled:opacity-60 disabled:cursor-not-allowed`}
+      />
+    ) : (
+      <Link href={`/signup?redirect=/pricing`} className={hl ? btnHL : btnPrimary}>
+        {card.cta}
+        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+      </Link>
+    );
   } else {
-    // Fallback plain link
     cta = (
       <Link href={card.ctaHref} className={hl ? btnHL : btnPrimary}>
         {card.cta}
-        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
       </Link>
     );
   }
 
   return (
-    <div className={`relative flex flex-col h-full rounded-2xl ${hl ? 'py-10 px-8' : 'py-8 px-8'} ${
-      hl
-        ? 'bg-gradient-to-b from-brand-800 to-brand-950 border border-brand-700/60 shadow-[0_20px_60px_-10px_rgba(37,119,235,0.45)]'
-        : 'bg-white border border-surface-200'
-    }`}>
-
+    <div
+      className={`relative flex flex-col h-full rounded-2xl px-6 py-8 ${
+        hl
+          ? 'bg-gradient-to-b from-brand-800 to-brand-950 border border-brand-700/60 shadow-[0_20px_60px_-10px_rgba(37,119,235,0.45)] lg:py-10 lg:px-8'
+          : 'bg-white border border-surface-200'
+      }`}
+    >
+      {/* Most popular badge */}
       {card.badge && (
         <div className="absolute -top-3.5 left-0 right-0 flex justify-center">
           <span className="bg-accent-500 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-sm">
@@ -102,20 +109,36 @@ function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: str
         </div>
       )}
 
-      <p className={`text-xs font-semibold uppercase tracking-wider mb-1.5 ${hl ? 'text-brand-300' : 'text-surface-400'}`}>
+      {/* Plan name */}
+      <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${hl ? 'text-brand-300' : 'text-surface-400'}`}>
         {card.name}
       </p>
-      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mb-1 min-w-0">
-        <span className={`font-display text-4xl lg:text-5xl font-bold leading-none ${hl ? 'text-white' : 'text-surface-900'}`}>
-          {card.price}
-        </span>
-        <span className={`text-sm shrink-0 ${hl ? 'text-brand-300' : 'text-surface-500'}`}>{card.period}</span>
-      </div>
-      <p className={`text-xs font-semibold mb-3 break-words ${hl ? 'text-brand-400' : 'text-brand-600'}`}>{card.reports}</p>
 
-      <div className={`mb-6 h-px ${hl ? 'bg-brand-700/60' : 'bg-surface-100'}`} />
+      {/* Price area */}
+      {card.customPricing ? (
+        /* Enterprise: no big number — just a descriptive label */
+        <div className="mb-2">
+          <p className={`text-xl font-bold leading-snug ${hl ? 'text-white' : 'text-surface-900'}`}>
+            {contactForPricingLabel}
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mb-1 min-w-0">
+          <span className={`font-display text-4xl lg:text-5xl font-bold leading-none ${hl ? 'text-white' : 'text-surface-900'}`}>
+            {card.price}
+          </span>
+          <span className={`text-sm shrink-0 ${hl ? 'text-brand-300' : 'text-surface-500'}`}>{card.period}</span>
+        </div>
+      )}
 
-      <ul className="flex flex-col gap-3 flex-1 mb-8 min-w-0">
+      <p className={`text-xs font-semibold mb-4 break-words ${hl ? 'text-brand-400' : 'text-brand-600'}`}>
+        {card.reports}
+      </p>
+
+      <div className={`mb-5 h-px ${hl ? 'bg-brand-700/60' : 'bg-surface-100'}`} />
+
+      {/* Features */}
+      <ul className="flex flex-col gap-3 flex-1 mb-6 min-w-0">
         {card.features.map(f => (
           <li key={f} className="flex items-start gap-2.5 text-sm min-w-0">
             <Check
@@ -133,6 +156,8 @@ function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: str
   );
 }
 
+// ── Page ────────────────────────────────────────────────────────────────────
+
 export default async function PricingPage() {
   const t = await getTranslations('pricing');
   const supabase = await createSupabaseServer();
@@ -142,12 +167,12 @@ export default async function PricingPage() {
 
   const CARDS: Card[] = [
     {
-      id:          'single',
-      name:        t('singleReport'),
-      price:       '€29',
-      period:      t('oneTime'),
-      reports:     t('report'),
-      description: t('findCompanyFirst'),
+      id:            'single',
+      name:          'SINGLE REPORT',
+      price:         '€29',
+      period:        t('oneTime'),
+      reports:       t('report'),
+      description:   t('findCompanyFirst'),
       features: [
         t('singleFeatures.fullReport'),
         t('singleFeatures.riskScore'),
@@ -157,35 +182,37 @@ export default async function PricingPage() {
         t('singleFeatures.legal'),
         t('singleFeatures.languages'),
       ],
-      cta:         t('searchCompanyButton'),
-      ctaHref:     '/search',
-      highlighted: false,
+      cta:           t('searchCompanyButton'),
+      ctaHref:       '/search',
+      highlighted:   false,
+      customPricing: false,
     },
     {
-      id:          'starter',
-      name:        t('starterName'),
-      price:       '€199',
-      period:      t('perMonth'),
-      reports:     t('reportsPerMonth5'),
-      description: t('starterDesc'),
+      id:            'starter',
+      name:          'STARTER',
+      price:         '€199',
+      period:        t('perMonth'),
+      reports:       t('starterReports'),
+      description:   t('starterDesc'),
       features: [
         t('starterFeatures.allSingle'),
         t('starterFeatures.dashboard'),
         t('starterFeatures.email'),
         t('starterFeatures.support'),
       ],
-      cta:         t('getStarted'),
-      ctaHref:     '/signup?plan=starter',
-      priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_STARTER,
-      highlighted: false,
+      cta:           t('getStarted'),
+      ctaHref:       '/signup?plan=starter',
+      priceId:       process.env.NEXT_PUBLIC_PADDLE_PRICE_STARTER,
+      highlighted:   false,
+      customPricing: false,
     },
     {
-      id:          'professional',
-      name:        t('professionalName'),
-      price:       '€499',
-      period:      t('perMonth'),
-      reports:     t('reportsPerMonth20'),
-      description: t('professionalDesc'),
+      id:            'professional',
+      name:          'PROFESSIONAL',
+      price:         '€499',
+      period:        t('perMonth'),
+      reports:       t('professionalReports'),
+      description:   t('professionalDesc'),
       features: [
         t('professionalFeatures.allStarter'),
         t('professionalFeatures.monitoring'),
@@ -193,19 +220,20 @@ export default async function PricingPage() {
         t('professionalFeatures.webhooks'),
         t('professionalFeatures.dedicatedSupport'),
       ],
-      cta:         t('getStarted'),
-      ctaHref:     '/signup?plan=professional',
-      priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_PROFESSIONAL,
-      highlighted: true,
-      badge:       t('mostPopular'),
+      cta:           t('getStarted'),
+      ctaHref:       '/signup?plan=professional',
+      priceId:       process.env.NEXT_PUBLIC_PADDLE_PRICE_PROFESSIONAL,
+      highlighted:   true,
+      badge:         t('mostPopular'),
+      customPricing: false,
     },
     {
-      id:          'enterprise',
-      name:        t('enterpriseName'),
-      price:       '€999',
-      period:      t('perMonth'),
-      reports:     t('unlimitedReports'),
-      description: t('enterpriseDesc'),
+      id:            'enterprise',
+      name:          'ENTERPRISE',
+      price:         '',
+      period:        '',
+      reports:       t('unlimitedReports'),
+      description:   t('enterpriseDesc'),
       features: [
         t('enterpriseFeatures.allPro'),
         t('enterpriseFeatures.whiteLabel'),
@@ -213,9 +241,10 @@ export default async function PricingPage() {
         t('enterpriseFeatures.sla'),
         t('enterpriseFeatures.accountManager'),
       ],
-      cta:         t('contactSales'),
-      ctaHref:     '/contact?plan=enterprise',
-      highlighted: false,
+      cta:           t('contactSales'),
+      ctaHref:       '/contact?plan=enterprise',
+      highlighted:   false,
+      customPricing: true,
     },
   ];
 
@@ -239,8 +268,16 @@ export default async function PricingPage() {
 
         {/* Plan cards */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
-            {CARDS.map(card => <PlanCard key={card.id} card={card} userEmail={userEmail} isLoggedIn={isLoggedIn} />)}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+            {CARDS.map(card => (
+              <PlanCard
+                key={card.id}
+                card={card}
+                userEmail={userEmail}
+                isLoggedIn={isLoggedIn}
+                contactForPricingLabel={t('contactForPricing')}
+              />
+            ))}
           </div>
           <p className="text-center text-xs text-surface-400 mt-6">
             {t('allPricesEur')}
