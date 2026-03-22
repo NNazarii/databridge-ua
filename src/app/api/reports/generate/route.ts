@@ -88,7 +88,7 @@ export async function POST(
 
   console.log('[reports/generate] Report queued — reportId:', reportId, '| edrpou:', edrpou);
 
-  const response = NextResponse.json({ success: true, data: { reportId, status: 'generating' } });
+  const response = NextResponse.json({ success: true, data: { reportId, status: 'generating' as const } });
 
   // after() keeps the serverless function alive after the response is sent —
   // required on Vercel where void fire-and-forget is killed immediately.
