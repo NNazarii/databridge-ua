@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { locales, localeNames, localeFlags } from '@/i18n/config';
 import { setLocaleCookie } from '@/lib/locale';
 
@@ -83,22 +83,33 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
   const t = useTranslations('settings');
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-
-  const originalInterface = profile.default_language || 'en';
+  const currentLocale = useLocale();
 
   const [form, setForm] = useState({
     first_name:              profile.first_name,
     last_name:               profile.last_name,
     company_name:            profile.company_name,
     job_title:               profile.job_title,
-    default_report_language: profile.default_report_language || 'en',
-    interface_language:      originalInterface,
+    default_report_language: profile.default_report_language || currentLocale,
+    interface_language:      currentLocale,
   });
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   // Shows the auto-sync note after interface language changes
   const [syncNote, setSyncNote] = useState(false);
   const syncNoteTimer = useState<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync dropdowns when header switcher changes locale (triggers page refresh → new currentLocale)
+  useEffect(() => {
+    setForm((f) => ({
+      ...f,
+      interface_language:      currentLocale,
+      // Auto-update report language only if it was in sync with the old interface language
+      default_report_language: f.default_report_language === f.interface_language
+        ? currentLocale
+        : f.default_report_language,
+    }));
+  }, [currentLocale]);
 
   function set(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -130,7 +141,7 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
     setStatus('saving');
     setErrorMsg('');
 
-    const interfaceChanged = form.interface_language !== originalInterface;
+    const interfaceChanged = form.interface_language !== currentLocale;
 
     // Update locale cookie immediately if interface language changed
     if (interfaceChanged) {
