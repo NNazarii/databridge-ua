@@ -1,0 +1,377 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
+import { useRouter } from 'next/navigation';
+
+// ── Types ───────────────────────────────────────────────────────────────────
+
+export interface ProfileData {
+  email:             string;
+  full_name:         string;
+  first_name:        string;
+  last_name:         string;
+  company_name:      string;
+  job_title:         string;
+  default_language:  string;
+  reports_remaining: number;
+}
+
+type Tab = 'profile' | 'security' | 'billing';
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'profile',  label: 'Profile'  },
+  { id: 'security', label: 'Security' },
+  { id: 'billing',  label: 'Billing'  },
+];
+
+const LANGUAGES = [
+  { value: 'en', label: 'English' },
+  { value: 'uk', label: 'Ukrainian' },
+];
+
+// ── Inline field component ──────────────────────────────────────────────────
+
+function Field({
+  label,
+  children,
+  hint,
+}: {
+  label: string;
+  children: React.ReactNode;
+  hint?: string;
+}) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      {children}
+      {hint && <p className="mt-1 text-xs text-gray-400">{hint}</p>}
+    </div>
+  );
+}
+
+function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      {...props}
+      className={
+        'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 ' +
+        'focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent ' +
+        'disabled:bg-gray-50 disabled:text-gray-400 ' +
+        (props.className ?? '')
+      }
+    />
+  );
+}
+
+function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      {...props}
+      className={
+        'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white ' +
+        'focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent ' +
+        (props.className ?? '')
+      }
+    />
+  );
+}
+
+// ── Profile Tab ─────────────────────────────────────────────────────────────
+
+function ProfileTab({ profile }: { profile: ProfileData }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const [form, setForm] = useState({
+    first_name:      profile.first_name,
+    last_name:       profile.last_name,
+    company_name:    profile.company_name,
+    job_title:       profile.job_title,
+    default_language:profile.default_language,
+  });
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  function set(field: keyof typeof form) {
+    return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setForm((f) => ({ ...f, [field]: e.target.value }));
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setStatus('saving');
+    setErrorMsg('');
+
+    const res = await fetch('/api/user/profile', {
+      method:  'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(form),
+    });
+
+    if (res.ok) {
+      setStatus('saved');
+      startTransition(() => router.refresh());
+      setTimeout(() => setStatus('idle'), 3000);
+    } else {
+      const body = await res.json().catch(() => ({})) as { error?: string };
+      setErrorMsg(body.error ?? 'Failed to save changes.');
+      setStatus('error');
+    }
+  }
+
+  return (
+    <form onSubmit={handleSave} className="space-y-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Field label="First name">
+          <Input
+            value={form.first_name}
+            onChange={set('first_name')}
+            placeholder="Jane"
+            autoComplete="given-name"
+          />
+        </Field>
+        <Field label="Last name">
+          <Input
+            value={form.last_name}
+            onChange={set('last_name')}
+            placeholder="Smith"
+            autoComplete="family-name"
+          />
+        </Field>
+      </div>
+
+      <Field label="Email address" hint="Your email cannot be changed here.">
+        <Input value={profile.email} disabled readOnly />
+      </Field>
+
+      <Field label="Company">
+        <Input
+          value={form.company_name}
+          onChange={set('company_name')}
+          placeholder="Acme Corp"
+          autoComplete="organization"
+        />
+      </Field>
+
+      <Field label="Job title">
+        <Input
+          value={form.job_title}
+          onChange={set('job_title')}
+          placeholder="Compliance Manager"
+          autoComplete="organization-title"
+        />
+      </Field>
+
+      <Field label="Default report language">
+        <Select value={form.default_language} onChange={set('default_language')}>
+          {LANGUAGES.map((l) => (
+            <option key={l.value} value={l.value}>{l.label}</option>
+          ))}
+        </Select>
+      </Field>
+
+      <div className="flex items-center gap-4 pt-2">
+        <button
+          type="submit"
+          disabled={status === 'saving'}
+          className="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-50"
+        >
+          {status === 'saving' ? 'Saving…' : 'Save changes'}
+        </button>
+        {status === 'saved' && (
+          <span className="text-sm text-green-600 font-medium">Saved!</span>
+        )}
+        {status === 'error' && (
+          <span className="text-sm text-red-600">{errorMsg}</span>
+        )}
+      </div>
+    </form>
+  );
+}
+
+// ── Security Tab ────────────────────────────────────────────────────────────
+
+function SecurityTab() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [emailError, setEmailError] = useState('');
+
+  const [signOutStatus, setSignOutStatus] = useState<'idle' | 'pending' | 'done'>('idle');
+
+  async function handlePasswordReset(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setEmailStatus('sending');
+    setEmailError('');
+
+    const supabase = createSupabaseBrowserClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/auth/reset-password`,
+    });
+
+    if (error) {
+      setEmailError(error.message);
+      setEmailStatus('error');
+    } else {
+      setEmailStatus('sent');
+    }
+  }
+
+  async function handleSignOutAll() {
+    setSignOutStatus('pending');
+    const supabase = createSupabaseBrowserClient();
+    await supabase.auth.signOut({ scope: 'global' });
+    setSignOutStatus('done');
+    router.push('/login');
+  }
+
+  return (
+    <div className="space-y-8">
+
+      {/* Change password */}
+      <div>
+        <h3 className="text-sm font-semibold text-gray-900 mb-1">Change password</h3>
+        <p className="text-sm text-gray-500 mb-4">
+          Enter your email address and we&apos;ll send a password reset link.
+        </p>
+        <form onSubmit={handlePasswordReset} className="flex gap-3 max-w-sm">
+          <Input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="your@email.com"
+            required
+            autoComplete="email"
+          />
+          <button
+            type="submit"
+            disabled={emailStatus === 'sending' || emailStatus === 'sent'}
+            className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap"
+          >
+            {emailStatus === 'sending' ? 'Sending…' : emailStatus === 'sent' ? 'Sent!' : 'Send link'}
+          </button>
+        </form>
+        {emailStatus === 'sent' && (
+          <p className="mt-2 text-sm text-green-600">Check your inbox for the reset link.</p>
+        )}
+        {emailStatus === 'error' && (
+          <p className="mt-2 text-sm text-red-600">{emailError}</p>
+        )}
+      </div>
+
+      {/* Sign out all devices */}
+      <div className="border-t border-gray-100 pt-6">
+        <h3 className="text-sm font-semibold text-gray-900 mb-1">Sign out of all devices</h3>
+        <p className="text-sm text-gray-500 mb-4">
+          This will immediately revoke all active sessions, including this one.
+        </p>
+        <button
+          type="button"
+          onClick={handleSignOutAll}
+          disabled={signOutStatus === 'pending'}
+          className="px-5 py-2 border border-red-300 text-red-600 hover:bg-red-50 text-sm font-semibold rounded-lg transition-colors disabled:opacity-50"
+        >
+          {signOutStatus === 'pending' ? 'Signing out…' : 'Sign out all devices'}
+        </button>
+      </div>
+
+    </div>
+  );
+}
+
+// ── Billing Tab ─────────────────────────────────────────────────────────────
+
+function BillingTab({ reportsRemaining }: { reportsRemaining: number }) {
+  const MAX_FREE = 3;
+  const usedPct = Math.min(100, Math.round(((MAX_FREE - Math.min(reportsRemaining, MAX_FREE)) / MAX_FREE) * 100));
+
+  return (
+    <div className="space-y-6">
+
+      {/* Current plan */}
+      <div>
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">Current plan</h3>
+        <div className="border border-gray-200 rounded-xl p-5 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-gray-900">Free plan</p>
+            <p className="text-xs text-gray-500 mt-0.5">
+              {reportsRemaining} report credit{reportsRemaining !== 1 ? 's' : ''} remaining
+            </p>
+          </div>
+          <a
+            href="/pricing"
+            className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold rounded-lg transition-colors whitespace-nowrap"
+          >
+            Upgrade plan
+          </a>
+        </div>
+      </div>
+
+      {/* Usage bar */}
+      <div>
+        <div className="flex justify-between text-xs text-gray-500 mb-1.5">
+          <span>Report usage this period</span>
+          <span>{MAX_FREE - Math.min(reportsRemaining, MAX_FREE)} / {MAX_FREE} used</span>
+        </div>
+        <div className="w-full bg-gray-100 rounded-full h-2">
+          <div
+            className="bg-brand-500 h-2 rounded-full transition-all"
+            style={{ width: `${usedPct}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Payment history placeholder */}
+      <div className="border-t border-gray-100 pt-6">
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">Payment history</h3>
+        <div className="text-sm text-gray-400 border border-dashed border-gray-200 rounded-xl p-8 text-center">
+          No payments yet.
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
+// ── Root ────────────────────────────────────────────────────────────────────
+
+export default function SettingsPageClient({ profile }: { profile: ProfileData }) {
+  const [tab, setTab] = useState<Tab>('profile');
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+        <p className="mt-1 text-sm text-gray-500">Manage your account and preferences.</p>
+      </div>
+
+      {/* Tab bar */}
+      <div className="flex gap-1 border-b border-gray-200">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={
+              'px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ' +
+              (tab === t.id
+                ? 'border-brand-500 text-brand-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700')
+            }
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab panel */}
+      <div className="bg-white rounded-xl border border-gray-200 p-6">
+        {tab === 'profile'  && <ProfileTab  profile={profile} />}
+        {tab === 'security' && <SecurityTab />}
+        {tab === 'billing'  && <BillingTab  reportsRemaining={profile.reports_remaining} />}
+      </div>
+    </div>
+  );
+}
