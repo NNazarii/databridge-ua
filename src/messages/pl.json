@@ -303,7 +303,8 @@
     "usageThisPeriod": "Użycie raportów w tym okresie",
     "paymentHistory": "Historia płatności",
     "noPaymentsYet": "Brak historii płatności.",
-    "used": "wykorzystano"
+    "used": "wykorzystano",
+    "reportLanguageAutoUpdated": "Język raportu zaktualizowany zgodnie z językiem interfejsu"
   },
   "checkout": {
     "success": "Płatność zakończona sukcesem!",

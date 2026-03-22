@@ -303,7 +303,8 @@
     "usageThisPeriod": "Report usage this period",
     "paymentHistory": "Payment history",
     "noPaymentsYet": "No payments yet.",
-    "used": "used"
+    "used": "used",
+    "reportLanguageAutoUpdated": "Report language updated to match interface language"
   },
   "checkout": {
     "success": "Payment Successful!",

@@ -12,7 +12,7 @@ import { useTranslations } from 'next-intl';
 
 interface ReportPreviewProps { edrpou: string }
 interface Payload { company: CompanyData; riskScore: RiskScore }
-interface UserProfile { userId: string; email: string; reportsRemaining: number }
+interface UserProfile { userId: string; email: string; reportsRemaining: number; defaultReportLanguage: string }
 
 // ── Gauge SVG ────────────────────────────────────────────────
 function RiskGauge({ score, level }: { score: number; level: RiskLevel }) {
@@ -96,7 +96,7 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [lang, setLang] = useState<'en' | 'pl' | 'de'>('en');
+  const [lang, setLang] = useState<'en' | 'uk' | 'pl' | 'de'>('en');
 
   // User profile — null while loading, undefined once confirmed unauthenticated
   const [userProfile, setUserProfile] = useState<UserProfile | null | undefined>(null);
@@ -118,20 +118,25 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
       .finally(() => setLoading(false));
   }, [edrpou]);
 
-  // Fetch auth user + profile credits
+  // Fetch auth user + profile credits + default report language
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) { setUserProfile(undefined); return; }
       const { data: profile } = await supabase
         .from('profiles')
-        .select('reports_remaining')
+        .select('reports_remaining, default_report_language')
         .eq('id', user.id)
-        .single<{ reports_remaining: number }>();
+        .single<{ reports_remaining: number; default_report_language: string }>();
+      const defaultLang = profile?.default_report_language;
+      if (defaultLang && ['en', 'uk', 'pl', 'de'].includes(defaultLang)) {
+        setLang(defaultLang as 'en' | 'uk' | 'pl' | 'de');
+      }
       setUserProfile({
         userId: user.id,
         email: user.email ?? '',
         reportsRemaining: profile?.reports_remaining ?? 0,
+        defaultReportLanguage: defaultLang ?? 'en',
       });
     });
   }, []);
@@ -296,11 +301,11 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
             €29 <span className="text-brand-300 text-sm font-normal">{t('oneTime')}</span>
           </p>
         )}
-        <p className="text-brand-300 text-xs mb-4">EN / PL / DE · {t('deliveredIn')}</p>
+        <p className="text-brand-300 text-xs mb-4">EN / UK / PL / DE · {t('deliveredIn')}</p>
 
         {/* Language selector */}
         <div className="flex justify-center gap-2 mb-4">
-          {(['en', 'pl', 'de'] as const).map(l => (
+          {(['en', 'uk', 'pl', 'de'] as const).map(l => (
             <button
               key={l}
               type="button"

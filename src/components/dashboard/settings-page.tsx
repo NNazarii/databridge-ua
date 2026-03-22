@@ -84,20 +84,45 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
+  const originalInterface = profile.default_language || 'en';
+
   const [form, setForm] = useState({
     first_name:              profile.first_name,
     last_name:               profile.last_name,
     company_name:            profile.company_name,
     job_title:               profile.job_title,
     default_report_language: profile.default_report_language || 'en',
-    interface_language:      profile.default_language || 'en',
+    interface_language:      originalInterface,
   });
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  // Shows the auto-sync note after interface language changes
+  const [syncNote, setSyncNote] = useState(false);
+  const syncNoteTimer = useState<ReturnType<typeof setTimeout> | null>(null);
 
   function set(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setForm((f) => ({ ...f, [field]: e.target.value }));
+  }
+
+  function handleInterfaceLangChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const newLang = e.target.value;
+    // Sync report language to match interface language
+    setForm((f) => ({
+      ...f,
+      interface_language:      newLang,
+      default_report_language: newLang,
+    }));
+    // Show note, auto-hide after 4 s
+    setSyncNote(true);
+    if (syncNoteTimer[0]) clearTimeout(syncNoteTimer[0]);
+    syncNoteTimer[0] = setTimeout(() => setSyncNote(false), 4000);
+  }
+
+  function handleReportLangChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    // Manual override — clear the sync note
+    setSyncNote(false);
+    setForm((f) => ({ ...f, default_report_language: e.target.value }));
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -105,10 +130,13 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
     setStatus('saving');
     setErrorMsg('');
 
-    // Set interface language cookie immediately so refresh picks it up
-    setLocaleCookie(form.interface_language);
+    const interfaceChanged = form.interface_language !== originalInterface;
 
-    // Save profile fields + interface language + report language together
+    // Update locale cookie immediately if interface language changed
+    if (interfaceChanged) {
+      setLocaleCookie(form.interface_language);
+    }
+
     const res = await fetch('/api/user/profile', {
       method:  'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -124,7 +152,10 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
 
     if (res.ok) {
       setStatus('saved');
-      startTransition(() => router.refresh());
+      if (interfaceChanged) {
+        // Full refresh so next-intl picks up new locale from cookie
+        startTransition(() => router.refresh());
+      }
       setTimeout(() => setStatus('idle'), 3000);
     } else {
       const body = await res.json().catch(() => ({})) as { error?: string };
@@ -176,22 +207,29 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
         />
       </Field>
 
-      <Field label={t('defaultLanguage')}>
-        <SelectEl value={form.default_report_language} onChange={set('default_report_language')}>
-          {REPORT_LANGUAGES.map((l) => (
-            <option key={l.value} value={l.value}>{l.label}</option>
-          ))}
-        </SelectEl>
-      </Field>
-
+      {/* Interface language — drives locale cookie; syncs report language on change */}
       <Field label={t('interfaceLanguage')} hint={t('interfaceLanguageNote')}>
-        <SelectEl value={form.interface_language} onChange={set('interface_language')}>
+        <SelectEl value={form.interface_language} onChange={handleInterfaceLangChange}>
           {locales.map((locale) => (
             <option key={locale} value={locale}>
               {localeFlags[locale]} {localeNames[locale]}
             </option>
           ))}
         </SelectEl>
+      </Field>
+
+      {/* Report language — independent after manual change */}
+      <Field label={t('defaultLanguage')}>
+        <SelectEl value={form.default_report_language} onChange={handleReportLangChange}>
+          {REPORT_LANGUAGES.map((l) => (
+            <option key={l.value} value={l.value}>{l.label}</option>
+          ))}
+        </SelectEl>
+        {syncNote && (
+          <p className="mt-1.5 text-xs text-brand-600 font-medium animate-fade-in">
+            ✓ {t('reportLanguageAutoUpdated')}
+          </p>
+        )}
       </Field>
 
       <div className="flex items-center gap-4 pt-2">

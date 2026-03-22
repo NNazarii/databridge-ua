@@ -303,7 +303,8 @@
     "usageThisPeriod": "Використання звітів за період",
     "paymentHistory": "Історія платежів",
     "noPaymentsYet": "Платежів ще немає.",
-    "used": "використано"
+    "used": "використано",
+    "reportLanguageAutoUpdated": "Мову звіту оновлено відповідно до мови інтерфейсу"
   },
   "checkout": {
     "success": "Оплата успішна!",

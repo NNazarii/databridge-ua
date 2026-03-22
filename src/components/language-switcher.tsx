@@ -32,11 +32,11 @@ export default function LanguageSwitcher({ currentLocale, compact = true }: Prop
     setOpen(false);
     // Set cookie immediately so the refresh picks it up
     setLocaleCookie(locale);
-    // Best-effort: persist to profile if logged in (fire-and-forget)
+    // Persist to profile + sync report language (fire-and-forget)
     fetch('/api/user/locale', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ locale }),
+      body: JSON.stringify({ locale, updateReportLanguage: true }),
     }).catch(() => {});
     startTransition(() => router.refresh());
   }
