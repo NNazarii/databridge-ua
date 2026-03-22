@@ -5,18 +5,20 @@ import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { locales, localeNames, localeFlags } from '@/i18n/config';
+import { setLocaleCookie } from '@/lib/locale';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
 export interface ProfileData {
-  email:             string;
-  full_name:         string;
-  first_name:        string;
-  last_name:         string;
-  company_name:      string;
-  job_title:         string;
-  default_language:  string;
-  reports_remaining: number;
+  email:                   string;
+  full_name:               string;
+  first_name:              string;
+  last_name:               string;
+  company_name:            string;
+  job_title:               string;
+  default_language:        string; // interface / UI language
+  default_report_language: string; // PDF report language
+  reports_remaining:       number;
 }
 
 type Tab = 'profile' | 'security' | 'billing';
@@ -83,12 +85,12 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
   const [isPending, startTransition] = useTransition();
 
   const [form, setForm] = useState({
-    first_name:        profile.first_name,
-    last_name:         profile.last_name,
-    company_name:      profile.company_name,
-    job_title:         profile.job_title,
-    default_language:  profile.default_language,
-    interface_language: profile.default_language || 'en',
+    first_name:              profile.first_name,
+    last_name:               profile.last_name,
+    company_name:            profile.company_name,
+    job_title:               profile.job_title,
+    default_report_language: profile.default_report_language || 'en',
+    interface_language:      profile.default_language || 'en',
   });
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -103,24 +105,21 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
     setStatus('saving');
     setErrorMsg('');
 
-    // Save profile fields
+    // Set interface language cookie immediately so refresh picks it up
+    setLocaleCookie(form.interface_language);
+
+    // Save profile fields + interface language + report language together
     const res = await fetch('/api/user/profile', {
       method:  'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify({
-        first_name:       form.first_name,
-        last_name:        form.last_name,
-        company_name:     form.company_name,
-        job_title:        form.job_title,
-        default_language: form.default_language,
+        first_name:              form.first_name,
+        last_name:               form.last_name,
+        company_name:            form.company_name,
+        job_title:               form.job_title,
+        default_language:        form.interface_language,
+        default_report_language: form.default_report_language,
       }),
-    });
-
-    // Also update interface language cookie
-    await fetch('/api/user/locale', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ locale: form.interface_language }),
     });
 
     if (res.ok) {
@@ -178,7 +177,7 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
       </Field>
 
       <Field label={t('defaultLanguage')}>
-        <SelectEl value={form.default_language} onChange={set('default_language')}>
+        <SelectEl value={form.default_report_language} onChange={set('default_report_language')}>
           {REPORT_LANGUAGES.map((l) => (
             <option key={l.value} value={l.value}>{l.label}</option>
           ))}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { createSupabaseBrowser } from '@/lib/supabase';
+import { setLocaleCookie } from '@/lib/locale';
 
 function GoogleIcon() {
   return (
@@ -36,8 +37,22 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const supabase = createSupabaseBrowser();
-      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      const { error: authError, data } = await supabase.auth.signInWithPassword({ email, password });
       if (authError) throw authError;
+
+      // Apply saved locale preference immediately
+      if (data.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('default_language')
+          .eq('id', data.user.id)
+          .single();
+        const lang = (profile?.default_language as string | null) ?? '';
+        if (lang && ['en', 'uk', 'de', 'pl'].includes(lang)) {
+          setLocaleCookie(lang);
+        }
+      }
+
       router.push('/dashboard');
       router.refresh();
     } catch (err: unknown) {

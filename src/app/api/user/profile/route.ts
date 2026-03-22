@@ -2,12 +2,15 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createSupabaseServer } from '@/lib/supabase';
 
+const LOCALES = ['en', 'uk', 'de', 'pl'] as const;
+
 const patchSchema = z.object({
-  first_name:       z.string().max(100).optional(),
-  last_name:        z.string().max(100).optional(),
-  company_name:     z.string().max(200).optional(),
-  job_title:        z.string().max(100).optional(),
-  default_language: z.enum(['en', 'uk']).optional(),
+  first_name:             z.string().max(100).optional(),
+  last_name:              z.string().max(100).optional(),
+  company_name:           z.string().max(200).optional(),
+  job_title:              z.string().max(100).optional(),
+  default_language:       z.enum(LOCALES).optional(),
+  default_report_language:z.enum(LOCALES).optional(),
 });
 
 export async function PATCH(request: Request) {

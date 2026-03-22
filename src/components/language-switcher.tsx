@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { locales, localeNames, localeFlags, type Locale } from '@/i18n/config';
+import { setLocaleCookie } from '@/lib/locale';
 
 interface Props {
   currentLocale: string;
@@ -29,11 +30,14 @@ export default function LanguageSwitcher({ currentLocale, compact = true }: Prop
 
   async function handleSelect(locale: Locale) {
     setOpen(false);
-    await fetch('/api/user/locale', {
+    // Set cookie immediately so the refresh picks it up
+    setLocaleCookie(locale);
+    // Best-effort: persist to profile if logged in (fire-and-forget)
+    fetch('/api/user/locale', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ locale }),
-    });
+    }).catch(() => {});
     startTransition(() => router.refresh());
   }
 

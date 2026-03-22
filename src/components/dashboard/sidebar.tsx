@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Shield, LayoutDashboard, FileText, Settings, LogOut } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
+import { useTranslations } from 'next-intl';
 
 interface SidebarProps {
   userName: string;
@@ -11,15 +12,15 @@ interface SidebarProps {
 }
 
 interface NavItem {
-  href:  string;
-  label: string;
-  icon:  React.ElementType;
+  href: string;
+  labelKey: 'dashboard' | 'reports' | 'settings';
+  icon: React.ElementType;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: '/dashboard',          label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/dashboard/reports',  label: 'Reports',   icon: FileText        },
-  { href: '/dashboard/settings', label: 'Settings',  icon: Settings        },
+  { href: '/dashboard',          labelKey: 'dashboard', icon: LayoutDashboard },
+  { href: '/dashboard/reports',  labelKey: 'reports',   icon: FileText        },
+  { href: '/dashboard/settings', labelKey: 'settings',  icon: Settings        },
 ];
 
 function isActive(href: string, pathname: string): boolean {
@@ -31,6 +32,7 @@ function isActive(href: string, pathname: string): boolean {
 export default function Sidebar({ userName, userEmail }: SidebarProps) {
   const pathname = usePathname();
   const router   = useRouter();
+  const t        = useTranslations('common');
 
   const initials = userName.charAt(0).toUpperCase();
 
@@ -63,7 +65,7 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
         {/* Nav */}
         <nav className="flex-1 px-4 py-4 overflow-y-auto" aria-label="Dashboard navigation">
           <ul className="flex flex-col gap-1" role="list">
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+            {NAV_ITEMS.map(({ href, labelKey, icon: Icon }) => {
               const active = isActive(href, pathname);
               return (
                 <li key={href}>
@@ -77,7 +79,7 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
                     }`}
                   >
                     <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    {label}
+                    {t(labelKey)}
                   </Link>
                 </li>
               );
@@ -108,7 +110,7 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
             className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
           >
             <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
-            Log out
+            {t('logout')}
           </button>
         </div>
       </aside>
@@ -119,7 +121,7 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
         aria-label="Mobile navigation"
       >
         <div className="flex items-center justify-around px-2 py-2">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          {NAV_ITEMS.map(({ href, labelKey, icon: Icon }) => {
             const active = isActive(href, pathname);
             return (
               <Link
@@ -131,7 +133,7 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
                 }`}
               >
                 <Icon className="w-5 h-5" aria-hidden="true" />
-                {label}
+                {t(labelKey)}
               </Link>
             );
           })}
@@ -142,7 +144,7 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
             className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg text-xs font-medium text-gray-500 hover:text-gray-700 transition-colors"
           >
             <LogOut className="w-5 h-5" aria-hidden="true" />
-            Logout
+            {t('logout')}
           </button>
         </div>
       </nav>
