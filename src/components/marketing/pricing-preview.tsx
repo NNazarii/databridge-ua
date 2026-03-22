@@ -40,25 +40,40 @@ export default function PricingPreview() {
       variant: 'default',
     },
     {
+      name:        t('starterName'),
+      price:       t('starterPrice'),
+      period:      t('starterPeriod'),
+      description: t('starterDesc'),
+      features: [
+        t('starterFeature1'),
+        t('starterFeature2'),
+        t('starterFeature3'),
+        t('starterFeature4'),
+      ],
+      cta:     t('getStarted'),
+      href:    '/pricing',
+      variant: 'default',
+    },
+    {
       name:        t('professionalName'),
       price:       '€499',
       period:      t('perMonth'),
       description: t('professionalDesc'),
       features: [
-        t('reportsPerMonth20'),
+        t('professionalReports'),
         t('professionalFeatures.allStarter'),
         t('professionalFeatures.monitoring'),
         t('professionalFeatures.api'),
         t('professionalFeatures.dedicatedSupport'),
       ],
-      cta:     t('startFreeTrial'),
+      cta:     t('getStarted'),
       href:    '/pricing',
       badge:   t('mostPopular'),
       variant: 'featured',
     },
     {
       name:        t('enterpriseName'),
-      price:       t('custom'),
+      price:       t('contactForPricing'),
       period:      '',
       description: t('enterpriseDesc'),
       features: [
@@ -124,12 +139,12 @@ export default function PricingPreview() {
           </p>
         </div>
 
-        {/* Plan cards — featured card is slightly taller via py */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center max-w-5xl mx-auto">
+        {/* Plan cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
           {PLANS.map((plan) => (
             <div
               key={plan.name}
-              className={`relative flex flex-col rounded-2xl
+              className={`relative flex flex-col h-full rounded-2xl
                           ${plan.variant === 'featured' ? 'py-10 px-8' : 'py-8 px-8'}
                           ${CARD[plan.variant]}`}
             >
@@ -150,7 +165,7 @@ export default function PricingPreview() {
                   {plan.name}
                 </p>
                 <div className="flex items-baseline gap-1.5 mb-3">
-                  <span className={`font-display text-5xl font-bold leading-none ${PRICE_VAL[plan.variant]}`}>
+                  <span className={`font-display font-bold leading-none ${plan.variant === 'enterprise' ? 'text-2xl' : 'text-5xl'} ${PRICE_VAL[plan.variant]}`}>
                     {plan.price}
                   </span>
                   {plan.period && (
@@ -184,8 +199,8 @@ export default function PricingPreview() {
               {/* CTA */}
               <Link
                 href={plan.href}
-                className={`inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl
-                            font-semibold text-sm transition-all duration-200 ${
+                className={`mt-auto inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl
+                            font-semibold text-sm transition-all duration-200 w-full ${
                   plan.variant === 'featured'
                     ? 'bg-white text-brand-700 hover:bg-brand-50 shadow-sm'
                     : 'btn-primary'
@@ -194,13 +209,6 @@ export default function PricingPreview() {
                 {plan.cta}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
-
-              {/* "No credit card required" for featured */}
-              {plan.variant === 'featured' && (
-                <p className="text-center text-xs text-brand-400 mt-3">
-                  {t('noCardRequired')}
-                </p>
-              )}
             </div>
           ))}
         </div>
