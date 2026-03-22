@@ -1,26 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 import { Shield, Github, Linkedin, Twitter } from 'lucide-react';
-
-const PRODUCT_LINKS = [
-  { href: '/search',       label: 'Search Companies' },
-  { href: '/pricing',      label: 'Pricing' },
-  { href: '/#features',    label: 'Features' },
-  { href: '/#how-it-works', label: 'How it Works' },
-  { href: '/api-docs',     label: 'API Docs' },
-] as const;
-
-const LEGAL_LINKS = [
-  { href: '/privacy', label: 'Privacy Policy' },
-  { href: '/terms',   label: 'Terms of Service' },
-  { href: '/cookies', label: 'Cookie Policy' },
-  { href: '/gdpr',    label: 'GDPR' },
-] as const;
-
-const COMPANY_LINKS = [
-  { href: '/about',   label: 'About Us' },
-  { href: '/contact', label: 'Contact' },
-  { href: '/blog',    label: 'Blog' },
-] as const;
+import { useTranslations } from 'next-intl';
 
 const COMPLIANCE_BADGES = [
   { label: 'GDPR-aware design', color: 'bg-brand-500/10 text-brand-300 ring-brand-500/25' },
@@ -34,6 +16,29 @@ const SOCIAL_LINKS = [
 ] as const;
 
 export default function Footer() {
+  const t = useTranslations('footer');
+
+  const PRODUCT_LINKS = [
+    { href: '/search',        label: t('product') + ' — Search' },
+    { href: '/pricing',       label: 'Pricing' },
+    { href: '/#features',     label: 'Features' },
+    { href: '/#how-it-works', label: 'How it Works' },
+    { href: '/api-docs',      label: 'API Docs' },
+  ] as const;
+
+  const LEGAL_LINKS = [
+    { href: '/privacy', label: t('privacy') },
+    { href: '/terms',   label: t('terms')   },
+    { href: '/cookies', label: t('cookies') },
+    { href: '/gdpr',    label: t('gdpr')    },
+  ] as const;
+
+  const COMPANY_LINKS = [
+    { href: '/about',   label: t('about')   },
+    { href: '/contact', label: t('contact') },
+    { href: '/blog',    label: t('blog')    },
+  ] as const;
+
   return (
     <footer className="bg-surface-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
@@ -53,8 +58,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm leading-relaxed text-surface-500 max-w-[16rem] mb-6">
-              Automated compliance verification reports for Ukrainian companies — built for
-              EU procurement, banking, and legal teams.
+              {t('description')}
             </p>
 
             {/* Compliance badges */}
@@ -89,7 +93,7 @@ export default function Footer() {
           {/* Product */}
           <div>
             <h4 className="text-xs font-semibold text-surface-300 uppercase tracking-widest mb-5">
-              Product
+              {t('product')}
             </h4>
             <ul className="flex flex-col gap-3">
               {PRODUCT_LINKS.map(({ href, label }) => (
@@ -108,7 +112,7 @@ export default function Footer() {
           {/* Legal */}
           <div>
             <h4 className="text-xs font-semibold text-surface-300 uppercase tracking-widest mb-5">
-              Legal
+              {t('legal')}
             </h4>
             <ul className="flex flex-col gap-3">
               {LEGAL_LINKS.map(({ href, label }) => (
@@ -127,7 +131,7 @@ export default function Footer() {
           {/* Company */}
           <div>
             <h4 className="text-xs font-semibold text-surface-300 uppercase tracking-widest mb-5">
-              Company
+              {t('company')}
             </h4>
             <ul className="flex flex-col gap-3">
               {COMPANY_LINKS.map(({ href, label }) => (
@@ -147,7 +151,7 @@ export default function Footer() {
         {/* Bottom row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-surface-600">
-            © {new Date().getFullYear()} DataBridge UA. All rights reserved.
+            {t('allRights')}
           </p>
           <p className="text-xs text-surface-600 text-center sm:text-right max-w-sm">
             Data sourced from Ukrainian open registries (EDR, NACP, OpenProcurement).

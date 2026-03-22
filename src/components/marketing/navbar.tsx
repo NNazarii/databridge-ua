@@ -3,19 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Shield, Menu, X, Search, ArrowRight, LogOut,
+  Shield, Menu, X, ArrowRight, LogOut,
   LayoutDashboard, FileText, Settings,
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
-
-// Use real page links — hash links fall back gracefully on non-landing pages
-const NAV_LINKS = [
-  { href: '/#features',     label: 'Features'        },
-  { href: '/#how-it-works', label: 'How it Works'    },
-  { href: '/pricing',       label: 'Pricing'         },
-  { href: '/search',        label: 'Search Company'  },
-] as const;
+import { useTranslations, useLocale } from 'next-intl';
+import LanguageSwitcher from '@/components/language-switcher';
 
 interface UserInfo {
   name:             string;
@@ -35,6 +29,8 @@ function getInitials(name: string, email: string): string {
 }
 
 export default function Navbar() {
+  const t = useTranslations('common');
+  const locale = useLocale();
   const pathname = usePathname();
   const [open,         setOpen]         = useState(false);
   const [scrolled,     setScrolled]     = useState(false);
@@ -42,6 +38,14 @@ export default function Navbar() {
   const [userInfo,     setUserInfo]     = useState<UserInfo | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Use translation keys for nav links
+  const NAV_LINKS = [
+    { href: '/#features',     label: t('features')       },
+    { href: '/#how-it-works', label: t('howItWorks')     },
+    { href: '/pricing',       label: t('pricing')        },
+    { href: '/search',        label: t('searchCompany')  },
+  ] as const;
 
   // Scroll shadow
   useEffect(() => {
@@ -139,6 +143,9 @@ export default function Navbar() {
 
           {/* Desktop right — auth state */}
           <div className="hidden md:flex items-center gap-2.5">
+            {/* Language switcher */}
+            <LanguageSwitcher currentLocale={locale} />
+
             {authState === 'loading' ? (
               // Avoid flash — render a transparent placeholder matching the unauthenticated size
               <div className="flex items-center gap-2.5" aria-hidden="true">
@@ -150,7 +157,7 @@ export default function Navbar() {
                 {/* Credits badge */}
                 {userInfo.reportsRemaining > 0 && (
                   <span className="text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200 px-2.5 py-1 rounded-full">
-                    {userInfo.reportsRemaining} credit{userInfo.reportsRemaining !== 1 ? 's' : ''}
+                    {userInfo.reportsRemaining} {t('credits')}
                   </span>
                 )}
 
@@ -182,7 +189,7 @@ export default function Navbar() {
                           onClick={() => setDropdownOpen(false)}
                         >
                           <LayoutDashboard className="w-4 h-4 text-surface-400" aria-hidden="true" />
-                          Dashboard
+                          {t('dashboard')}
                         </Link>
                         <Link
                           href="/dashboard/reports"
@@ -190,7 +197,7 @@ export default function Navbar() {
                           onClick={() => setDropdownOpen(false)}
                         >
                           <FileText className="w-4 h-4 text-surface-400" aria-hidden="true" />
-                          Reports
+                          {t('reports')}
                         </Link>
                         <Link
                           href="/dashboard/settings"
@@ -198,7 +205,7 @@ export default function Navbar() {
                           onClick={() => setDropdownOpen(false)}
                         >
                           <Settings className="w-4 h-4 text-surface-400" aria-hidden="true" />
-                          Settings
+                          {t('settings')}
                         </Link>
                       </div>
 
@@ -210,7 +217,7 @@ export default function Navbar() {
                           className="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-danger hover:bg-danger-bg transition-colors"
                         >
                           <LogOut className="w-4 h-4" aria-hidden="true" />
-                          Log Out
+                          {t('logout')}
                         </button>
                       </div>
                     </div>
@@ -220,10 +227,10 @@ export default function Navbar() {
             ) : (
               <>
                 <Link href="/login" className="btn-secondary text-sm py-2 px-4">
-                  Login
+                  {t('login')}
                 </Link>
                 <Link href="/signup" className="btn-primary text-sm py-2 px-4">
-                  Sign Up
+                  {t('signUp')}
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
               </>
@@ -259,6 +266,11 @@ export default function Navbar() {
             ))}
 
             <div className="flex flex-col gap-2.5 mt-3 pt-3 border-t border-surface-100">
+              {/* Language switcher in mobile menu */}
+              <div className="px-3 py-1">
+                <LanguageSwitcher currentLocale={locale} compact={false} />
+              </div>
+
               {authState === 'authenticated' && userInfo ? (
                 <>
                   {/* User info */}
@@ -282,7 +294,7 @@ export default function Navbar() {
                     onClick={() => setOpen(false)}
                   >
                     <LayoutDashboard className="w-4 h-4 text-surface-400" aria-hidden="true" />
-                    Dashboard
+                    {t('dashboard')}
                   </Link>
                   <Link
                     href="/dashboard/reports"
@@ -290,7 +302,7 @@ export default function Navbar() {
                     onClick={() => setOpen(false)}
                   >
                     <FileText className="w-4 h-4 text-surface-400" aria-hidden="true" />
-                    Reports
+                    {t('reports')}
                   </Link>
                   <button
                     type="button"
@@ -298,14 +310,14 @@ export default function Navbar() {
                     className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-danger hover:bg-danger-bg transition-colors"
                   >
                     <LogOut className="w-4 h-4" aria-hidden="true" />
-                    Log Out
+                    {t('logout')}
                   </button>
                 </>
               ) : authState !== 'loading' ? (
                 <>
-                  <Link href="/login"  className="btn-secondary" onClick={() => setOpen(false)}>Login</Link>
+                  <Link href="/login"  className="btn-secondary" onClick={() => setOpen(false)}>{t('login')}</Link>
                   <Link href="/signup" className="btn-primary"   onClick={() => setOpen(false)}>
-                    Sign Up
+                    {t('signUp')}
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 </>

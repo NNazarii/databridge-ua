@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import AutoRedirect from './_redirect';
+import { getTranslations } from 'next-intl/server';
 
 export const metadata: Metadata = {
   title: 'Payment Successful — DataBridge UA',
   description: 'Your compliance report is being generated.',
 };
 
-export default function CheckoutSuccessPage() {
+export default async function CheckoutSuccessPage() {
+  const t = await getTranslations('checkout');
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 pt-16">
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-10 max-w-md w-full text-center">
@@ -30,11 +33,10 @@ export default function CheckoutSuccessPage() {
         </div>
 
         <h1 className="text-2xl font-bold text-gray-900 mb-3">
-          Payment Successful!
+          {t('success')}
         </h1>
         <p className="text-gray-500 text-sm leading-relaxed mb-8">
-          Thank you for your purchase. Your report is being generated and will be
-          delivered to your email shortly.
+          {t('thankYou')}
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -42,13 +44,13 @@ export default function CheckoutSuccessPage() {
             href="/dashboard"
             className="inline-flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-colors"
           >
-            Go to Dashboard
+            {t('goToDashboard')}
           </Link>
           <Link
             href="/search"
             className="inline-flex items-center justify-center px-6 py-3 border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold text-sm rounded-xl transition-colors"
           >
-            Generate Another Report
+            {t('generateAnother')}
           </Link>
         </div>
 

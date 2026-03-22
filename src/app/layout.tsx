@@ -2,11 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/components/marketing/navbar';
-
-// ============================================================
-// Fonts — loaded via next/font for automatic optimization
-// CSS vars are referenced in globals.css @theme
-// ============================================================
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getLocale } from 'next-intl/server';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -26,10 +23,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
   weight: ['400', '500'],
 });
-
-// ============================================================
-// Metadata
-// ============================================================
 
 export const metadata: Metadata = {
   title: {
@@ -93,23 +86,24 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// ============================================================
-// Root Layout
-// ============================================================
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${dmSans.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
       <body className="antialiased min-h-screen bg-white text-surface-900 font-sans">
-        <Navbar />
-        {children}
+        <NextIntlClientProvider messages={messages}>
+          <Navbar />
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

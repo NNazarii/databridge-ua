@@ -8,6 +8,7 @@ import { PaddleCheckoutButton } from '@/components/paddle-checkout';
 import { getRiskHex, getRiskColor, getRiskBgColor, formatDate, formatUAH } from '@/lib/utils';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import type { CompanyData, RiskScore, RiskLevel } from '@/types';
+import { useTranslations } from 'next-intl';
 
 interface ReportPreviewProps { edrpou: string }
 interface Payload { company: CompanyData; riskScore: RiskScore }
@@ -89,6 +90,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 
 // ── Main component ───────────────────────────────────────────
 export default function ReportPreview({ edrpou }: ReportPreviewProps) {
+  const t = useTranslations('company');
   const router = useRouter();
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -186,13 +188,13 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
       <div className="bg-white rounded-2xl border border-surface-200 p-5">
         <div className="flex flex-col sm:flex-row gap-5 items-start">
           <div className="flex-1 min-w-0">
-            <p className="text-xs text-surface-400 font-mono mb-1">EDRPOU {c.edrpou}</p>
+            <p className="text-xs text-surface-400 font-mono mb-1">{t('edrpou')} {c.edrpou}</p>
             <h2 className="font-display text-xl font-bold text-surface-900 leading-snug mb-0.5">
               {c.nameEn}
             </h2>
             <p className="text-sm text-surface-500 mb-3">{c.name}</p>
             <div className="flex flex-wrap gap-3 text-xs text-surface-500">
-              <span>Registered: {formatDate(c.registrationDate)}</span>
+              <span>{t('registered')}: {formatDate(c.registrationDate)}</span>
               <span className="text-surface-300">·</span>
               <span className="truncate max-w-[220px]">{c.address}</span>
             </div>
@@ -226,14 +228,14 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
         <div className="flex items-start gap-3 bg-danger-bg border border-danger/20 rounded-xl px-4 py-3">
           <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" aria-hidden="true" />
           <div className="text-sm">
-            <span className="font-semibold text-danger">Sanctions match detected</span>
+            <span className="font-semibold text-danger">{t('sanctionsMatch')}</span>
             <span className="text-danger/80"> — {c.sanctions[0]?.matchType} match on {c.sanctions[0]?.list.replace('_', ' ')}</span>
           </div>
         </div>
       )}
 
       {/* Collapsible sections */}
-      <Section title="Ownership & UBOs">
+      <Section title={t('ownership')}>
         {c.beneficialOwners.map(o => (
           <Row key={o.name} label={o.name} value={
             <span className="flex items-center gap-1.5">
@@ -244,22 +246,22 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
         ))}
       </Section>
 
-      <Section title="Financials" >
+      <Section title={t('financials')} >
         {latest ? (
           <>
-            <Row label="Revenue (2023)" value={formatUAH(latest.revenue)} />
-            <Row label="Net profit" value={
+            <Row label={`${t('revenue')} (2023)`} value={formatUAH(latest.revenue)} />
+            <Row label={t('netProfit')} value={
               <span className={latest.profit < 0 ? 'text-danger' : 'text-success'}>
                 {formatUAH(latest.profit)}
               </span>
             } />
-            <Row label="Total assets" value={formatUAH(latest.assets)} />
-            {latest.employees && <Row label="Employees" value={latest.employees.toLocaleString()} />}
+            <Row label={t('totalAssets')} value={formatUAH(latest.assets)} />
+            {latest.employees && <Row label={t('employees')} value={latest.employees.toLocaleString()} />}
           </>
         ) : <p className="text-sm text-surface-400">No financial data available.</p>}
       </Section>
 
-      <Section title="Legal" badge={openCases.length > 0 ? `${openCases.length} open` : undefined}>
+      <Section title={t('legal')} badge={openCases.length > 0 ? `${openCases.length} ${t('open')}` : undefined}>
         {c.courtCases.length === 0
           ? <p className="text-sm text-surface-400">No court cases on record.</p>
           : c.courtCases.map(cc => (
@@ -278,7 +280,7 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
 
       {/* CTA */}
       <div className="bg-gradient-to-br from-brand-800 to-brand-950 rounded-2xl p-5 text-center">
-        <p className="text-brand-200 text-sm mb-1">Full PDF Compliance Report</p>
+        <p className="text-brand-200 text-sm mb-1">{t('fullReport')}</p>
 
         {/* Price / credit balance line */}
         {userProfile && userProfile.reportsRemaining > 0 ? (
@@ -293,7 +295,7 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
             €29 <span className="text-brand-300 text-sm font-normal">one-time</span>
           </p>
         )}
-        <p className="text-brand-300 text-xs mb-4">EN / PL / DE · Delivered within 24 h</p>
+        <p className="text-brand-300 text-xs mb-4">EN / PL / DE · {t('deliveredIn')}</p>
 
         {/* Language selector */}
         <div className="flex justify-center gap-2 mb-4">
@@ -335,8 +337,8 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
               className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
             >
               {generating
-                ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Generating…</>
-                : 'Generate Report (1 credit)'}
+                ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> {t('generateReport')}…</>
+                : `${t('generateReport')} (${t('useCredit')})`}
             </button>
             {generateError && <p className="text-red-300 text-xs">{generateError}</p>}
           </div>
@@ -346,7 +348,7 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
           <div className="flex flex-col gap-2">
             <PaddleCheckoutButton
               priceId={process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT ?? ''}
-              label="Buy Report — €29"
+              label={t('buyReport')}
               customData={{ edrpou: c.edrpou, language: lang, userId: userProfile.userId }}
               userEmail={userProfile.email}
               className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
@@ -364,12 +366,12 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
           <div className="flex flex-col gap-2">
             <PaddleCheckoutButton
               priceId={process.env.NEXT_PUBLIC_PADDLE_PRICE_SINGLE_REPORT ?? ''}
-              label="Buy Report — €29"
+              label={t('buyReport')}
               customData={{ edrpou: c.edrpou, language: lang }}
               className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-sm px-6 py-3 rounded-xl transition-colors w-full"
             />
             <p className="text-brand-400 text-xs">
-              Report will be delivered to your email. No account needed.
+              {t('reportDelivered')}
             </p>
           </div>
         )}

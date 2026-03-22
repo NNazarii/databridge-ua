@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { createSupabaseServer } from '@/lib/supabase';
 import { ReportsList, type ReportRow } from '@/components/dashboard/reports-list';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 export const metadata: Metadata = {
   title: 'Dashboard',
@@ -58,6 +59,7 @@ function capitalize(str: string): string {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default async function DashboardPage() {
+  const t = await getTranslations('dashboard');
   const supabase = await createSupabaseServer();
 
   const {
@@ -123,10 +125,10 @@ export default async function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            Welcome back, {userName}
+            {t('welcome', { name: userName })}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Here&apos;s an overview of your compliance reports.
+            {t('overview')}
           </p>
         </div>
         <Link
@@ -134,7 +136,7 @@ export default async function DashboardPage() {
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          New Report
+          {t('newReport')}
         </Link>
       </div>
 
@@ -143,27 +145,27 @@ export default async function DashboardPage() {
 
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
-            Reports Generated
+            {t('reportsGenerated')}
           </p>
           <p className="mt-2 text-4xl font-bold text-gray-900">
             {dbReports.length}
           </p>
           {isDemo && (
-            <p className="mt-1 text-xs text-gray-400">No reports yet</p>
+            <p className="mt-1 text-xs text-gray-400">{t('noReportsYet')}</p>
           )}
         </div>
 
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
-            Reports Remaining
+            {t('reportsRemaining')}
           </p>
           <p className="mt-2 text-4xl font-bold text-blue-600">{reportsRemaining}</p>
-          <p className="mt-1 text-xs text-gray-400">on your {capitalize(plan)} plan</p>
+          <p className="mt-1 text-xs text-gray-400">{t('onPlan', { plan: capitalize(plan) })}</p>
         </div>
 
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
-            Current Plan
+            {t('currentPlan')}
           </p>
           <p className="mt-2 text-2xl font-bold text-gray-900">{capitalize(plan)}</p>
           <Link
@@ -187,7 +189,7 @@ export default async function DashboardPage() {
       <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <p className="text-xs font-semibold text-blue-400 uppercase tracking-widest mb-1">
-            Subscription
+            {t('subscription')}
           </p>
           <p className="text-lg font-bold text-gray-900">{capitalize(plan)} Plan</p>
           <p className="text-sm text-gray-600">

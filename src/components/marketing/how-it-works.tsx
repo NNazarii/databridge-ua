@@ -1,5 +1,8 @@
+'use client';
+
 import { Search, BarChart3, Download } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface Step {
   num:         number;
@@ -12,34 +15,36 @@ interface Step {
   shadow:      string;
 }
 
-const STEPS: Step[] = [
-  {
-    num:         1,
-    icon:        Search,
-    title:       'Search',
-    description: 'Enter a company name or 8-digit EDRPOU code. Our system auto-detects the input type and queries 128+ Ukrainian open-data sources in real time.',
-    circleBg:    'from-brand-500 to-brand-700',
-    shadow:      'shadow-brand-200',
-  },
-  {
-    num:         2,
-    icon:        BarChart3,
-    title:       'Analyze',
-    description: 'A composite risk score is calculated across 5 weighted factors — sanctions exposure, financial health, legal proceedings, ownership transparency, and company status.',
-    circleBg:    'from-accent-400 to-accent-600',
-    shadow:      'shadow-accent-200',
-  },
-  {
-    num:         3,
-    icon:        Download,
-    title:       'Download',
-    description: 'Receive a professionally formatted compliance report in English, Polish, or German — ready for your regulator, bank, legal team, or procurement committee.',
-    circleBg:    'from-emerald-400 to-emerald-600',
-    shadow:      'shadow-green-200',
-  },
-];
-
 export default function HowItWorks() {
+  const t = useTranslations('landing');
+
+  const STEPS: Step[] = [
+    {
+      num:         1,
+      icon:        Search,
+      title:       t('step1Title'),
+      description: t('step1Description'),
+      circleBg:    'from-brand-500 to-brand-700',
+      shadow:      'shadow-brand-200',
+    },
+    {
+      num:         2,
+      icon:        BarChart3,
+      title:       t('step2Title'),
+      description: t('step2Description'),
+      circleBg:    'from-accent-400 to-accent-600',
+      shadow:      'shadow-accent-200',
+    },
+    {
+      num:         3,
+      icon:        Download,
+      title:       t('step3Title'),
+      description: t('step3Description'),
+      circleBg:    'from-emerald-400 to-emerald-600',
+      shadow:      'shadow-green-200',
+    },
+  ];
+
   return (
     <section id="how-it-works" className="bg-white py-16 sm:py-20 lg:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -47,15 +52,14 @@ export default function HowItWorks() {
         {/* Section header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
           <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest mb-3">
-            How it Works
+            {t('howItWorksTitle')}
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-surface-900 mb-4">
             From search to report{' '}
             <span className="gradient-text">in three steps</span>
           </h2>
           <p className="text-surface-500 text-lg leading-relaxed">
-            No installation required. Start verifying Ukrainian companies immediately —
-            directly in your browser.
+            {t('howItWorksSubtitle')}
           </p>
         </div>
 

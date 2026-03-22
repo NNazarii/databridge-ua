@@ -3,6 +3,8 @@
 import { useState, useTransition } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { locales, localeNames, localeFlags } from '@/i18n/config';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
@@ -19,15 +21,11 @@ export interface ProfileData {
 
 type Tab = 'profile' | 'security' | 'billing';
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'profile',  label: 'Profile'  },
-  { id: 'security', label: 'Security' },
-  { id: 'billing',  label: 'Billing'  },
-];
-
-const LANGUAGES = [
+const REPORT_LANGUAGES = [
   { value: 'en', label: 'English' },
   { value: 'uk', label: 'Ukrainian' },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'pl', label: 'Polski' },
 ];
 
 // ── Inline field component ──────────────────────────────────────────────────
@@ -64,7 +62,7 @@ function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   );
 }
 
-function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+function SelectEl(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
       {...props}
@@ -80,15 +78,17 @@ function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
 // ── Profile Tab ─────────────────────────────────────────────────────────────
 
 function ProfileTab({ profile }: { profile: ProfileData }) {
+  const t = useTranslations('settings');
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const [form, setForm] = useState({
-    first_name:      profile.first_name,
-    last_name:       profile.last_name,
-    company_name:    profile.company_name,
-    job_title:       profile.job_title,
-    default_language:profile.default_language,
+    first_name:        profile.first_name,
+    last_name:         profile.last_name,
+    company_name:      profile.company_name,
+    job_title:         profile.job_title,
+    default_language:  profile.default_language,
+    interface_language: profile.default_language || 'en',
   });
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -103,10 +103,24 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
     setStatus('saving');
     setErrorMsg('');
 
+    // Save profile fields
     const res = await fetch('/api/user/profile', {
       method:  'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify(form),
+      body:    JSON.stringify({
+        first_name:       form.first_name,
+        last_name:        form.last_name,
+        company_name:     form.company_name,
+        job_title:        form.job_title,
+        default_language: form.default_language,
+      }),
+    });
+
+    // Also update interface language cookie
+    await fetch('/api/user/locale', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ locale: form.interface_language }),
     });
 
     if (res.ok) {
@@ -123,7 +137,7 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
   return (
     <form onSubmit={handleSave} className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="First name">
+        <Field label={t('firstName')}>
           <Input
             value={form.first_name}
             onChange={set('first_name')}
@@ -131,7 +145,7 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
             autoComplete="given-name"
           />
         </Field>
-        <Field label="Last name">
+        <Field label={t('lastName')}>
           <Input
             value={form.last_name}
             onChange={set('last_name')}
@@ -141,11 +155,11 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
         </Field>
       </div>
 
-      <Field label="Email address" hint="Your email cannot be changed here.">
+      <Field label={t('email')} hint={t('emailChangeNote')}>
         <Input value={profile.email} disabled readOnly />
       </Field>
 
-      <Field label="Company">
+      <Field label={t('companyName')}>
         <Input
           value={form.company_name}
           onChange={set('company_name')}
@@ -154,33 +168,43 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
         />
       </Field>
 
-      <Field label="Job title">
+      <Field label={t('jobTitle')}>
         <Input
           value={form.job_title}
           onChange={set('job_title')}
-          placeholder="Compliance Manager"
+          placeholder={t('jobTitlePlaceholder')}
           autoComplete="organization-title"
         />
       </Field>
 
-      <Field label="Default report language">
-        <Select value={form.default_language} onChange={set('default_language')}>
-          {LANGUAGES.map((l) => (
+      <Field label={t('defaultLanguage')}>
+        <SelectEl value={form.default_language} onChange={set('default_language')}>
+          {REPORT_LANGUAGES.map((l) => (
             <option key={l.value} value={l.value}>{l.label}</option>
           ))}
-        </Select>
+        </SelectEl>
+      </Field>
+
+      <Field label={t('interfaceLanguage')} hint={t('interfaceLanguageNote')}>
+        <SelectEl value={form.interface_language} onChange={set('interface_language')}>
+          {locales.map((locale) => (
+            <option key={locale} value={locale}>
+              {localeFlags[locale]} {localeNames[locale]}
+            </option>
+          ))}
+        </SelectEl>
       </Field>
 
       <div className="flex items-center gap-4 pt-2">
         <button
           type="submit"
-          disabled={status === 'saving'}
+          disabled={status === 'saving' || isPending}
           className="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-50"
         >
-          {status === 'saving' ? 'Saving…' : 'Save changes'}
+          {status === 'saving' ? t('saving') : t('saveChanges')}
         </button>
         {status === 'saved' && (
-          <span className="text-sm text-green-600 font-medium">Saved!</span>
+          <span className="text-sm text-green-600 font-medium">{t('saved')}</span>
         )}
         {status === 'error' && (
           <span className="text-sm text-red-600">{errorMsg}</span>
@@ -193,6 +217,7 @@ function ProfileTab({ profile }: { profile: ProfileData }) {
 // ── Security Tab ────────────────────────────────────────────────────────────
 
 function SecurityTab() {
+  const t = useTranslations('settings');
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
@@ -232,9 +257,9 @@ function SecurityTab() {
 
       {/* Change password */}
       <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-1">Change password</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-1">{t('changePassword')}</h3>
         <p className="text-sm text-gray-500 mb-4">
-          Enter your email address and we&apos;ll send a password reset link.
+          {t('changePasswordDesc')}
         </p>
         <form onSubmit={handlePasswordReset} className="flex gap-3 max-w-sm">
           <Input
@@ -250,11 +275,11 @@ function SecurityTab() {
             disabled={emailStatus === 'sending' || emailStatus === 'sent'}
             className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-50 whitespace-nowrap"
           >
-            {emailStatus === 'sending' ? 'Sending…' : emailStatus === 'sent' ? 'Sent!' : 'Send link'}
+            {emailStatus === 'sending' ? t('sending') : emailStatus === 'sent' ? t('sent') : t('sendLink')}
           </button>
         </form>
         {emailStatus === 'sent' && (
-          <p className="mt-2 text-sm text-green-600">Check your inbox for the reset link.</p>
+          <p className="mt-2 text-sm text-green-600">{t('checkInbox')}</p>
         )}
         {emailStatus === 'error' && (
           <p className="mt-2 text-sm text-red-600">{emailError}</p>
@@ -263,9 +288,9 @@ function SecurityTab() {
 
       {/* Sign out all devices */}
       <div className="border-t border-gray-100 pt-6">
-        <h3 className="text-sm font-semibold text-gray-900 mb-1">Sign out of all devices</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-1">{t('signOutAll')}</h3>
         <p className="text-sm text-gray-500 mb-4">
-          This will immediately revoke all active sessions, including this one.
+          {t('signOutAllDesc')}
         </p>
         <button
           type="button"
@@ -273,7 +298,7 @@ function SecurityTab() {
           disabled={signOutStatus === 'pending'}
           className="px-5 py-2 border border-red-300 text-red-600 hover:bg-red-50 text-sm font-semibold rounded-lg transition-colors disabled:opacity-50"
         >
-          {signOutStatus === 'pending' ? 'Signing out…' : 'Sign out all devices'}
+          {signOutStatus === 'pending' ? t('signingOut') : t('signOutAll')}
         </button>
       </div>
 
@@ -284,6 +309,7 @@ function SecurityTab() {
 // ── Billing Tab ─────────────────────────────────────────────────────────────
 
 function BillingTab({ reportsRemaining }: { reportsRemaining: number }) {
+  const t = useTranslations('settings');
   const MAX_FREE = 3;
   const usedPct = Math.min(100, Math.round(((MAX_FREE - Math.min(reportsRemaining, MAX_FREE)) / MAX_FREE) * 100));
 
@@ -292,10 +318,10 @@ function BillingTab({ reportsRemaining }: { reportsRemaining: number }) {
 
       {/* Current plan */}
       <div>
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">Current plan</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('currentPlan')}</h3>
         <div className="border border-gray-200 rounded-xl p-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-gray-900">Free plan</p>
+            <p className="text-sm font-semibold text-gray-900">{t('freePlan')}</p>
             <p className="text-xs text-gray-500 mt-0.5">
               {reportsRemaining} report credit{reportsRemaining !== 1 ? 's' : ''} remaining
             </p>
@@ -304,7 +330,7 @@ function BillingTab({ reportsRemaining }: { reportsRemaining: number }) {
             href="/pricing"
             className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold rounded-lg transition-colors whitespace-nowrap"
           >
-            Upgrade plan
+            {t('upgradePlan')}
           </a>
         </div>
       </div>
@@ -312,7 +338,7 @@ function BillingTab({ reportsRemaining }: { reportsRemaining: number }) {
       {/* Usage bar */}
       <div>
         <div className="flex justify-between text-xs text-gray-500 mb-1.5">
-          <span>Report usage this period</span>
+          <span>{t('usageThisPeriod')}</span>
           <span>{MAX_FREE - Math.min(reportsRemaining, MAX_FREE)} / {MAX_FREE} used</span>
         </div>
         <div className="w-full bg-gray-100 rounded-full h-2">
@@ -325,9 +351,9 @@ function BillingTab({ reportsRemaining }: { reportsRemaining: number }) {
 
       {/* Payment history placeholder */}
       <div className="border-t border-gray-100 pt-6">
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">Payment history</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('paymentHistory')}</h3>
         <div className="text-sm text-gray-400 border border-dashed border-gray-200 rounded-xl p-8 text-center">
-          No payments yet.
+          {t('noPaymentsYet')}
         </div>
       </div>
 
@@ -338,30 +364,37 @@ function BillingTab({ reportsRemaining }: { reportsRemaining: number }) {
 // ── Root ────────────────────────────────────────────────────────────────────
 
 export default function SettingsPageClient({ profile }: { profile: ProfileData }) {
+  const t = useTranslations('settings');
   const [tab, setTab] = useState<Tab>('profile');
+
+  const TABS: { id: Tab; label: string }[] = [
+    { id: 'profile',  label: t('profile')  },
+    { id: 'security', label: t('security') },
+    { id: 'billing',  label: t('billing')  },
+  ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-        <p className="mt-1 text-sm text-gray-500">Manage your account and preferences.</p>
+        <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t('subtitle')}</p>
       </div>
 
       {/* Tab bar */}
       <div className="flex gap-1 border-b border-gray-200">
-        {TABS.map((t) => (
+        {TABS.map((tb) => (
           <button
-            key={t.id}
+            key={tb.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => setTab(tb.id)}
             className={
               'px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ' +
-              (tab === t.id
+              (tab === tb.id
                 ? 'border-brand-500 text-brand-600'
                 : 'border-transparent text-gray-500 hover:text-gray-700')
             }
           >
-            {t.label}
+            {tb.label}
           </button>
         ))}
       </div>

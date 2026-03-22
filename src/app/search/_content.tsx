@@ -6,10 +6,13 @@ import { Search, Loader2, AlertTriangle, Building2 } from 'lucide-react';
 import CompanyCard from '@/components/reports/company-card';
 import ReportPreview from '@/components/reports/report-preview';
 import type { SearchResult } from '@/types';
+import { useTranslations } from 'next-intl';
 
 const QUICK_SEARCHES = ['Nova Poshta', 'Ukrnafta', 'DTEK', 'Oschadbank', 'Rozetka'];
 
 export default function SearchContent() {
+  const t = useTranslations('search');
+  const tCommon = useTranslations('common');
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -81,13 +84,13 @@ export default function SearchContent() {
                 type="search"
                 value={query}
                 onChange={e => handleQueryChange(e.target.value)}
-                placeholder="Company name or EDRPOU code…"
+                placeholder={t('placeholder')}
                 className="w-full pl-9 pr-4 py-2.5 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-400 transition-all placeholder:text-surface-400"
                 autoFocus
               />
             </div>
             <button type="submit" className="btn-primary px-5 py-2.5 text-sm">
-              Search
+              {tCommon('search')}
             </button>
           </form>
 
@@ -106,14 +109,14 @@ export default function SearchContent() {
           </div>
 
           <p className="mt-2.5 text-xs text-surface-400">
-            Want to see what a full report looks like?{' '}
+            {t('wantToSee')}{' '}
             <a
               href="/samples/sample-report-nova-post-en.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="text-brand-600 hover:text-brand-700 font-medium transition-colors"
             >
-              Download a sample report →
+              {t('downloadSample')}
             </a>
           </p>
         </div>
@@ -124,9 +127,9 @@ export default function SearchContent() {
         {!searched && !loading && (
           <div className="flex flex-col items-center justify-center gap-4 mt-20 text-surface-400">
             <Building2 className="w-12 h-12" strokeWidth={1} />
-            <p className="text-lg font-medium">Search Ukrainian companies</p>
+            <p className="text-lg font-medium">{t('title')}</p>
             <p className="text-sm text-center max-w-sm">
-              Enter a company name or 8-digit EDRPOU code to run a compliance check.
+              {t('tryDifferent')}
             </p>
           </div>
         )}
@@ -137,7 +140,7 @@ export default function SearchContent() {
             <div className="lg:w-2/5 flex flex-col gap-3">
               <p className="text-xs text-surface-400 font-medium px-1">
                 {loading
-                  ? 'Searching…'
+                  ? tCommon('loading')
                   : error
                   ? 'Error'
                   : `${results.length} result${results.length !== 1 ? 's' : ''}`}
@@ -158,7 +161,7 @@ export default function SearchContent() {
 
               {!loading && !error && results.length === 0 && (
                 <div className="text-center py-12 text-surface-400 text-sm">
-                  No companies found for <strong className="text-surface-600">&ldquo;{query}&rdquo;</strong>
+                  {t('noResults')} <strong className="text-surface-600">&ldquo;{query}&rdquo;</strong>
                 </div>
               )}
 

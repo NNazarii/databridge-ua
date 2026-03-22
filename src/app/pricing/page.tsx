@@ -5,6 +5,7 @@ import { Check, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { PaddleCheckoutButton } from '@/components/paddle-checkout';
 import { createSupabaseServer } from '@/lib/supabase';
+import { getTranslations } from 'next-intl/server';
 
 export const metadata: Metadata = {
   title: 'Pricing — DataBridge UA',
@@ -26,85 +27,6 @@ interface Card {
   badge?:      string;
 }
 
-const CARDS: Card[] = [
-  {
-    id:          'single',
-    name:        'Single Report',
-    price:       '€29',
-    period:      'one-time',
-    reports:     '1 report',
-    description: 'Perfect for occasional due diligence on individual Ukrainian companies.',
-    features: [
-      'Full compliance report (PDF)',
-      'Risk score 0–100 with breakdown',
-      'OFAC, EU, UK & UA sanctions screening',
-      'Ownership structure & UBOs',
-      '3-year financial summary',
-      'Court cases & legal proceedings',
-      'Available in EN / PL / DE',
-    ],
-    cta:         'Search Company',
-    ctaHref:     '/search',
-    highlighted: false,
-  },
-  {
-    id:          'starter',
-    name:        'Starter',
-    price:       '€199',
-    period:      '/month',
-    reports:     '10 reports / month',
-    description: 'For teams running regular checks on Ukrainian business partners.',
-    features: [
-      'All Single Report features',
-      'Dashboard & report history',
-      'Email PDF delivery',
-      'Priority email support',
-    ],
-    cta:         'Get Started',
-    ctaHref:     '/signup?plan=starter',
-    priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_STARTER,
-    highlighted: false,
-  },
-  {
-    id:          'professional',
-    name:        'Professional',
-    price:       '€499',
-    period:      '/month',
-    reports:     '50 reports / month',
-    description: 'For compliance teams with ongoing Ukrainian partner monitoring needs.',
-    features: [
-      'All Starter features',
-      'Company monitoring & alerts',
-      'REST API access',
-      'Webhook notifications',
-      'Dedicated support',
-    ],
-    cta:         'Get Started',
-    ctaHref:     '/signup?plan=professional',
-    priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_PROFESSIONAL,
-    highlighted: true,
-    badge:       'Most Popular',
-  },
-  {
-    id:          'enterprise',
-    name:        'Enterprise',
-    price:       '€999',
-    period:      '/month',
-    reports:     'Unlimited reports',
-    description: 'For organisations with high-volume workflows and custom integration needs.',
-    features: [
-      'All Professional features',
-      'White-label PDF branding',
-      'Custom data integrations',
-      'SLA 99.9% uptime',
-      'Dedicated account manager',
-    ],
-    cta:         'Contact Sales',
-    ctaHref:     '/contact?plan=enterprise',
-    highlighted: false,
-  },
-];
-
 function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: string; isLoggedIn: boolean }) {
   const hl = card.highlighted;
 
@@ -120,11 +42,11 @@ function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: str
     cta = (
       <div className="flex flex-col gap-2">
         <Link href="/search" className={hl ? btnHL : btnPrimary}>
-          Search Company
+          {card.cta}
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
         <p className={`text-xs text-center ${hl ? 'text-brand-400' : 'text-surface-400'}`}>
-          Find a company first, then purchase your report
+          {card.description}
         </p>
       </div>
     );
@@ -150,7 +72,7 @@ function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: str
     } else {
       cta = (
         <Link href={`/signup?redirect=/pricing`} className={hl ? btnHL : btnPrimary}>
-          Sign Up to Subscribe
+          {card.cta}
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       );
@@ -190,7 +112,6 @@ function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: str
         <span className={`text-sm ${hl ? 'text-brand-300' : 'text-surface-500'}`}>{card.period}</span>
       </div>
       <p className={`text-xs font-semibold mb-3 ${hl ? 'text-brand-400' : 'text-brand-600'}`}>{card.reports}</p>
-      <p className={`text-sm leading-relaxed mb-6 ${hl ? 'text-brand-300' : 'text-surface-500'}`}>{card.description}</p>
 
       <div className={`mb-6 h-px ${hl ? 'bg-brand-700/60' : 'bg-surface-100'}`} />
 
@@ -213,10 +134,90 @@ function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: str
 }
 
 export default async function PricingPage() {
+  const t = await getTranslations('pricing');
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   const userEmail  = user?.email ?? undefined;
   const isLoggedIn = !!user;
+
+  const CARDS: Card[] = [
+    {
+      id:          'single',
+      name:        t('singleReport'),
+      price:       '€29',
+      period:      t('oneTime'),
+      reports:     t('report'),
+      description: t('findCompanyFirst'),
+      features: [
+        t('singleFeatures.fullReport'),
+        t('singleFeatures.riskScore'),
+        t('singleFeatures.sanctions'),
+        t('singleFeatures.ownership'),
+        t('singleFeatures.financial'),
+        t('singleFeatures.legal'),
+        t('singleFeatures.languages'),
+      ],
+      cta:         t('searchCompanyButton'),
+      ctaHref:     '/search',
+      highlighted: false,
+    },
+    {
+      id:          'starter',
+      name:        'Starter',
+      price:       '€199',
+      period:      t('perMonth'),
+      reports:     '10 reports / month',
+      description: 'For teams running regular checks on Ukrainian business partners.',
+      features: [
+        t('starterFeatures.allSingle'),
+        t('starterFeatures.dashboard'),
+        t('starterFeatures.email'),
+        t('starterFeatures.support'),
+      ],
+      cta:         t('getStarted'),
+      ctaHref:     '/signup?plan=starter',
+      priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_STARTER,
+      highlighted: false,
+    },
+    {
+      id:          'professional',
+      name:        'Professional',
+      price:       '€499',
+      period:      t('perMonth'),
+      reports:     '50 reports / month',
+      description: 'For compliance teams with ongoing Ukrainian partner monitoring needs.',
+      features: [
+        t('professionalFeatures.allStarter'),
+        t('professionalFeatures.monitoring'),
+        t('professionalFeatures.api'),
+        t('professionalFeatures.webhooks'),
+        t('professionalFeatures.dedicatedSupport'),
+      ],
+      cta:         t('getStarted'),
+      ctaHref:     '/signup?plan=professional',
+      priceId:     process.env.NEXT_PUBLIC_PADDLE_PRICE_PROFESSIONAL,
+      highlighted: true,
+      badge:       t('mostPopular'),
+    },
+    {
+      id:          'enterprise',
+      name:        t('enterprise'),
+      price:       '€999',
+      period:      t('perMonth'),
+      reports:     t('unlimitedReports'),
+      description: 'For organisations with high-volume workflows and custom integration needs.',
+      features: [
+        t('enterpriseFeatures.allPro'),
+        t('enterpriseFeatures.whiteLabel'),
+        t('enterpriseFeatures.customIntegrations'),
+        t('enterpriseFeatures.sla'),
+        t('enterpriseFeatures.accountManager'),
+      ],
+      cta:         'Contact Sales',
+      ctaHref:     '/contact?plan=enterprise',
+      highlighted: false,
+    },
+  ];
 
   return (
     <>
@@ -225,14 +226,13 @@ export default async function PricingPage() {
         {/* Hero */}
         <section className="bg-white border-b border-surface-200 pt-28 pb-16 px-4">
           <div className="max-w-3xl mx-auto text-center">
-            <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest mb-3">Pricing</p>
+            <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest mb-3">{t('title')}</p>
             <h1 className="font-display text-4xl sm:text-5xl font-bold text-surface-900 mb-4">
               Transparent pricing,{' '}
               <span className="gradient-text">no hidden fees</span>
             </h1>
             <p className="text-surface-500 text-lg leading-relaxed">
-              Start with a single report or subscribe for ongoing Ukrainian compliance monitoring.
-              No setup fees, cancel anytime.
+              {t('subtitle')}
             </p>
           </div>
         </section>
@@ -243,7 +243,7 @@ export default async function PricingPage() {
             {CARDS.map(card => <PlanCard key={card.id} card={card} userEmail={userEmail} isLoggedIn={isLoggedIn} />)}
           </div>
           <p className="text-center text-xs text-surface-400 mt-6">
-            All prices in EUR, exclusive of VAT where applicable. Subscriptions billed monthly. Cancel anytime.
+            {t('allPricesEur')}
           </p>
         </section>
 

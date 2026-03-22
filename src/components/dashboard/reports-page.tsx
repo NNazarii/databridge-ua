@@ -8,6 +8,7 @@ import {
   CheckCircle, Loader2, XCircle, Download, RefreshCw,
   FileSearch, Filter, X,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -60,19 +61,20 @@ function SortIcon({ col, sortCol, sortDir }: { col: SortCol; sortCol: SortCol; s
 }
 
 function StatusBadge({ status }: { status: Report['status'] }) {
+  const t = useTranslations('dashboard');
   if (status === 'ready') return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
-      <CheckCircle className="w-3 h-3" aria-hidden /> Ready
+      <CheckCircle className="w-3 h-3" aria-hidden /> {t('ready')}
     </span>
   );
   if (status === 'generating') return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">
-      <Loader2 className="w-3 h-3 animate-spin" aria-hidden /> Generating
+      <Loader2 className="w-3 h-3 animate-spin" aria-hidden /> {t('generating')}
     </span>
   );
   return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
-      <XCircle className="w-3 h-3" aria-hidden /> Failed
+      <XCircle className="w-3 h-3" aria-hidden /> {t('failed')}
     </span>
   );
 }
@@ -101,6 +103,9 @@ function pageRange(current: number, total: number): (number | '…')[] {
 
 export default function ReportsPageClient({ reports: initialReports }: Props) {
   const router = useRouter();
+  const t = useTranslations('reports');
+  const tDash = useTranslations('dashboard');
+  const tCommon = useTranslations('common');
 
   // ── Filter / sort / page state ─────────────────────────────────────────────
   const [query,        setQuery]        = useState('');
@@ -194,15 +199,15 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Reports</h1>
-          <p className="mt-1 text-sm text-gray-500">View and manage all your compliance reports</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
+          <p className="mt-1 text-sm text-gray-500">{t('subtitle')}</p>
         </div>
         <Link
           href="/search"
           className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden />
-          New Report
+          {tDash('newReport')}
         </Link>
       </div>
 
@@ -216,7 +221,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
               type="search"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder="Company name or EDRPOU…"
+              placeholder={t('searchPlaceholder')}
               className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all placeholder:text-gray-400"
             />
           </div>
@@ -227,10 +232,10 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
             onChange={e => setStatusFilter(e.target.value)}
             className="py-2 pl-3 pr-8 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 bg-white text-gray-700 transition-all"
           >
-            <option value="">All Statuses</option>
-            <option value="ready">Ready</option>
-            <option value="generating">Generating</option>
-            <option value="failed">Failed</option>
+            <option value="">{t('allStatuses')}</option>
+            <option value="ready">{tDash('ready')}</option>
+            <option value="generating">{tDash('generating')}</option>
+            <option value="failed">{tDash('failed')}</option>
           </select>
 
           {/* Language */}
@@ -239,7 +244,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
             onChange={e => setLangFilter(e.target.value)}
             className="py-2 pl-3 pr-8 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 bg-white text-gray-700 transition-all"
           >
-            <option value="">All Languages</option>
+            <option value="">{t('allLanguages')}</option>
             <option value="en">EN</option>
             <option value="pl">PL</option>
             <option value="de">DE</option>
@@ -251,10 +256,10 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
             onChange={e => setDateRange(e.target.value)}
             className="py-2 pl-3 pr-8 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 bg-white text-gray-700 transition-all"
           >
-            <option value="">All Time</option>
-            <option value="7">Last 7 days</option>
-            <option value="30">Last 30 days</option>
-            <option value="90">Last 90 days</option>
+            <option value="">{t('allTime')}</option>
+            <option value="7">{t('last7days')}</option>
+            <option value="30">{t('last30days')}</option>
+            <option value="90">{t('last90days')}</option>
           </select>
 
           {/* Clear filters */}
@@ -265,7 +270,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
               className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 transition-colors"
             >
               <X className="w-3.5 h-3.5" aria-hidden />
-              Clear filters
+              {t('clearFilters')}
             </button>
           )}
         </div>
@@ -274,7 +279,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
         {filtersOn && (
           <p className="mt-2.5 text-xs text-gray-400 flex items-center gap-1.5">
             <Filter className="w-3 h-3" aria-hidden />
-            {filtered.length} of {reports.length} report{reports.length !== 1 ? 's' : ''} match
+            {filtered.length} of {reports.length} reports match
           </p>
         )}
       </div>
@@ -283,15 +288,15 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
       {reports.length === 0 && (
         <div className="bg-white border border-gray-200 rounded-xl py-20 text-center">
           <FileSearch className="w-12 h-12 text-gray-300 mx-auto mb-4" strokeWidth={1.5} aria-hidden />
-          <h3 className="text-base font-semibold text-gray-900 mb-1">No reports yet</h3>
+          <h3 className="text-base font-semibold text-gray-900 mb-1">{t('noReports')}</h3>
           <p className="text-sm text-gray-500 mb-6 max-w-xs mx-auto">
-            Search for a company to generate your first compliance report.
+            {t('noReportsDescription')}
           </p>
           <Link
             href="/search"
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors"
           >
-            Search Companies
+            {t('searchCompanies')}
           </Link>
         </div>
       )}
@@ -300,13 +305,13 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
       {reports.length > 0 && filtered.length === 0 && (
         <div className="bg-white border border-gray-200 rounded-xl py-14 text-center">
           <Filter className="w-10 h-10 text-gray-300 mx-auto mb-3" strokeWidth={1.5} aria-hidden />
-          <h3 className="text-base font-semibold text-gray-900 mb-1">No reports match your filters</h3>
+          <h3 className="text-base font-semibold text-gray-900 mb-1">{t('noMatches')}</h3>
           <button
             type="button"
             onClick={clearFilters}
             className="mt-3 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
           >
-            Clear filters
+            {t('clearFilters')}
           </button>
         </div>
       )}
@@ -326,7 +331,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
                       onClick={() => toggleSort('created_at')}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-900 transition-colors"
                     >
-                      Date <SortIcon col="created_at" sortCol={sortCol} sortDir={sortDir} />
+                      {tDash('date')} <SortIcon col="created_at" sortCol={sortCol} sortDir={sortDir} />
                     </button>
                   </th>
 
@@ -337,12 +342,12 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
                       onClick={() => toggleSort('company_name')}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-900 transition-colors"
                     >
-                      Company <SortIcon col="company_name" sortCol={sortCol} sortDir={sortDir} />
+                      {tDash('company')} <SortIcon col="company_name" sortCol={sortCol} sortDir={sortDir} />
                     </button>
                   </th>
 
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">EDRPOU</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Lang</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{tDash('edrpou')}</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{tDash('language')}</th>
 
                   {/* Sortable: Risk Score */}
                   <th scope="col" className="px-6 py-3 text-left">
@@ -351,12 +356,12 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
                       onClick={() => toggleSort('risk_score')}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 uppercase tracking-wider hover:text-gray-900 transition-colors"
                     >
-                      Risk Score <SortIcon col="risk_score" sortCol={sortCol} sortDir={sortDir} />
+                      {tDash('riskScore')} <SortIcon col="risk_score" sortCol={sortCol} sortDir={sortDir} />
                     </button>
                   </th>
 
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                  <th scope="col" className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{tDash('statusLabel')}</th>
+                  <th scope="col" className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">{tDash('actions')}</th>
                 </tr>
               </thead>
 
@@ -399,11 +404,11 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
                           className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
                         >
                           <Download className="w-3.5 h-3.5" aria-hidden />
-                          Download PDF
+                          {tDash('downloadPdf')}
                         </a>
                       )}
                       {r.status === 'generating' && (
-                        <span className="text-xs text-gray-400">Processing…</span>
+                        <span className="text-xs text-gray-400">{tDash('processing')}</span>
                       )}
                       {r.status === 'failed' && (
                         <button
@@ -413,7 +418,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
                           className="inline-flex items-center gap-1.5 text-xs font-medium text-orange-600 hover:text-orange-700 disabled:opacity-50 transition-colors"
                         >
                           <RefreshCw className={`w-3.5 h-3.5 ${retrying[r.id] ? 'animate-spin' : ''}`} aria-hidden />
-                          {retrying[r.id] ? 'Retrying…' : 'Retry'}
+                          {retrying[r.id] ? 'Retrying…' : tCommon('retry')}
                         </button>
                       )}
                     </td>
@@ -460,7 +465,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
                   className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden />
-                  Download PDF
+                  {tDash('downloadPdf')}
                 </a>
               )}
               {r.status === 'failed' && (
@@ -471,7 +476,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
                   className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-orange-600 hover:text-orange-700 disabled:opacity-50 transition-colors"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${retrying[r.id] ? 'animate-spin' : ''}`} aria-hidden />
-                  {retrying[r.id] ? 'Retrying…' : 'Retry'}
+                  {retrying[r.id] ? 'Retrying…' : tCommon('retry')}
                 </button>
               )}
             </div>
@@ -483,7 +488,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-gray-500 order-2 sm:order-1">
-            Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} of {filtered.length} report{filtered.length !== 1 ? 's' : ''}
+            {t('showing', { from: page * PAGE_SIZE + 1, to: Math.min((page + 1) * PAGE_SIZE, filtered.length), total: filtered.length })}
           </p>
 
           <div className="flex items-center gap-1 order-1 sm:order-2">
@@ -493,7 +498,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
               disabled={page === 0}
               className="px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              Previous
+              {tCommon('previous')}
             </button>
 
             {/* Desktop page numbers */}
@@ -529,7 +534,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
               disabled={page >= totalPages - 1}
               className="px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              Next
+              {tCommon('next')}
             </button>
           </div>
         </div>

@@ -3,24 +3,26 @@
 import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-
-const TRUST_BADGES = [
-  'OFAC · EU · UK sanctions',
-  '<2 min reports',
-  'EN / DE / PL',
-  'Supports CSDDD due diligence',
-] as const;
-
-const STATS = [
-  { value: '128+',   label: 'Open data sources' },
-  { value: '€26.8B', label: 'EU-UA trade volume' },
-  { value: '<30s',   label: 'Report generation' },
-  { value: '#4',     label: 'EU partner rank' },
-] as const;
+import { useTranslations } from 'next-intl';
 
 export default function Hero() {
+  const t = useTranslations('landing');
   const router = useRouter();
   const [query, setQuery] = useState('');
+
+  const TRUST_BADGES = [
+    t('sanctions'),
+    t('fast'),
+    t('languages'),
+    t('csddd'),
+  ] as const;
+
+  const STATS = [
+    { value: '128+',   label: t('dataSources') },
+    { value: '€26.8B', label: t('tradeVolume') },
+    { value: '<30s',   label: t('reportGeneration') },
+    { value: '#4',     label: t('euPartner') },
+  ] as const;
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -43,7 +45,7 @@ export default function Hero() {
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-success-bg border border-success/30 text-sm font-medium text-surface-700 mb-8 animate-fade-in">
           <span className="w-2 h-2 rounded-full bg-success animate-pulse shrink-0" aria-hidden="true" />
-          Built for EU compliance teams
+          {t('badge')}
         </div>
 
         {/* Headline */}
@@ -51,8 +53,8 @@ export default function Hero() {
           className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-surface-900 mb-6 animate-slide-up"
           style={{ animationDelay: '80ms' }}
         >
-          Verify any Ukrainian company{' '}
-          <span className="gradient-text">in&nbsp;30&nbsp;seconds</span>
+          {t('heroTitle')}{' '}
+          <span className="gradient-text">{t('heroHighlight')}</span>
         </h1>
 
         {/* Subheading */}
@@ -60,8 +62,7 @@ export default function Hero() {
           className="text-lg sm:text-xl text-surface-500 leading-relaxed mb-10 animate-slide-up"
           style={{ animationDelay: '160ms' }}
         >
-          Automated compliance reports with sanctions screening, risk scoring, and
-          ownership analysis — built for EU procurement, banking, and legal teams.
+          {t('heroDescription')}
         </p>
 
         {/* Search bar */}
@@ -79,7 +80,7 @@ export default function Hero() {
               type="text"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder='Company name or EDRPOU — e.g. "Нова Пошта" or 32945678'
+              placeholder={t('searchPlaceholder')}
               aria-label="Search Ukrainian companies by name or EDRPOU code"
               className="input-field pl-12 py-4 text-base shadow-sm"
             />
@@ -103,10 +104,10 @@ export default function Hero() {
             rel="noopener noreferrer"
             className="btn-secondary text-sm py-2 px-5"
           >
-            Download Sample Report
+            {t('downloadSample')}
           </a>
           <span className="text-xs text-surface-400">
-            Free · No signup required · See report quality
+            {t('sampleNote')}
           </span>
         </div>
 
