@@ -70,7 +70,7 @@ export default function SearchContent() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-50">
+    <div className="min-h-screen bg-surface-50 pt-16">
       {/* Top bar */}
       <div className="bg-white border-b border-surface-200 px-4 py-4">
         <div className="max-w-7xl mx-auto">

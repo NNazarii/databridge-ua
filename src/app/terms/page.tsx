@@ -10,7 +10,7 @@ const LAST_UPDATED = 'February 28, 2026';
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-surface-50">
+    <div className="min-h-screen bg-surface-50 pt-16">
       <div className="max-w-3xl mx-auto px-4 py-16">
         <div className="bg-white rounded-2xl border border-surface-200 px-8 py-10">
 

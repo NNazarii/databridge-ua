@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+import Navbar from '@/components/marketing/navbar';
 
 // ============================================================
 // Fonts — loaded via next/font for automatic optimization
@@ -107,6 +108,7 @@ export default function RootLayout({
       className={`${dmSans.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
       <body className="antialiased min-h-screen bg-white text-surface-900 font-sans">
+        <Navbar />
         {children}
       </body>
     </html>

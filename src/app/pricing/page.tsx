@@ -1,4 +1,3 @@
-import Navbar from '@/components/marketing/navbar';
 import Footer from '@/components/marketing/footer';
 import PricingFaq from '@/components/marketing/pricing-faq';
 import Link from 'next/link';
@@ -221,8 +220,7 @@ export default async function PricingPage() {
 
   return (
     <>
-      <Navbar />
-      <main className="bg-surface-50 min-h-screen">
+      <main className="bg-surface-50 min-h-screen pt-16">
 
         {/* Hero */}
         <section className="bg-white border-b border-surface-200 pt-28 pb-16 px-4">

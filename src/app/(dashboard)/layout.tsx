@@ -37,7 +37,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const userEmail = user.email ?? '';
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 pt-16">
       <Sidebar userName={userName} userEmail={userEmail} />
 
       <div className="lg:pl-64 pb-20 lg:pb-0">

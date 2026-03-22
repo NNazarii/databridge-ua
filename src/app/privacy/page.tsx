@@ -1,4 +1,3 @@
-import Navbar from '@/components/marketing/navbar';
 import Footer from '@/components/marketing/footer';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -34,7 +33,6 @@ function UL({ items }: { items: string[] }) {
 export default function PrivacyPolicy() {
   return (
     <>
-      <Navbar />
       <main className="bg-white pt-24 pb-24">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
 
