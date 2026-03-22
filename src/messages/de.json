@@ -152,6 +152,8 @@
     "allPricesEur": "Alle Preise in EUR, zzgl. MwSt. Abonnements monatlich abgerechnet. Jederzeit kündbar.",
     "badge": "PREISE",
     "tagline": "Transparente Preise, keine versteckten Gebühren",
+    "taglinePart1": "Transparente Preise,",
+    "taglineHighlight": "keine versteckten Gebühren",
     "description": "Beginnen Sie mit einem einzelnen Bericht oder abonnieren Sie für laufende Due Diligence. Alle Preise in EUR.",
     "noCardRequired": "Keine Kreditkarte erforderlich",
     "compareAll": "Alle Pläne und Funktionen vergleichen →",

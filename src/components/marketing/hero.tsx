@@ -51,7 +51,7 @@ export default function Hero() {
 
         {/* Headline */}
         <h1
-          className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-surface-900 mb-6 animate-slide-up"
+          className="font-display text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold leading-[1.15] tracking-tight text-surface-900 mb-6 animate-slide-up break-words"
           style={{ animationDelay: '80ms' }}
         >
           {t('heroTitle')}{' '}
@@ -119,7 +119,7 @@ export default function Hero() {
         >
           {TRUST_BADGES.map((label, idx) => (
             <span key={label} className="inline-flex items-center">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-100 text-sm text-surface-600 font-medium">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-100 text-xs sm:text-sm text-surface-600 font-medium break-words max-w-[200px] sm:max-w-none text-center">
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true" className="shrink-0">
                   <circle cx="6.5" cy="6.5" r="6.5" fill="#2577eb" fillOpacity="0.12" />
                   <path d="M3.5 6.5l2 2 4-4" stroke="#2577eb" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -141,11 +141,11 @@ export default function Hero() {
           aria-label="Platform statistics"
         >
           {STATS.map(({ value, label }) => (
-            <div key={label} className="bg-white px-4 py-6 text-center" role="listitem">
-              <div className="font-display text-3xl sm:text-4xl font-bold text-surface-900 leading-none mb-1.5">
+            <div key={label} className="bg-white px-3 py-6 text-center min-w-0" role="listitem">
+              <div className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-surface-900 leading-none mb-1.5 break-words hyphens-auto">
                 {value}
               </div>
-              <div className="text-xs text-surface-400 leading-snug">{label}</div>
+              <div className="text-xs text-surface-400 leading-snug break-words">{label}</div>
             </div>
           ))}
         </div>

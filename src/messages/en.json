@@ -152,6 +152,8 @@
     "allPricesEur": "All prices in EUR, exclusive of VAT. Subscriptions billed monthly. Cancel anytime.",
     "badge": "PRICING",
     "tagline": "Transparent pricing, no hidden fees",
+    "taglinePart1": "Transparent pricing,",
+    "taglineHighlight": "no hidden fees",
     "description": "Start with a single report or subscribe for ongoing due diligence. All prices in EUR.",
     "noCardRequired": "No credit card required",
     "compareAll": "Compare all plans and features →",

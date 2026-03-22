@@ -88,7 +88,7 @@ function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: str
   }
 
   return (
-    <div className={`relative flex flex-col rounded-2xl ${hl ? 'py-10 px-8' : 'py-8 px-8'} ${
+    <div className={`relative flex flex-col h-full rounded-2xl ${hl ? 'py-10 px-8' : 'py-8 px-8'} ${
       hl
         ? 'bg-gradient-to-b from-brand-800 to-brand-950 border border-brand-700/60 shadow-[0_20px_60px_-10px_rgba(37,119,235,0.45)]'
         : 'bg-white border border-surface-200'
@@ -105,25 +105,25 @@ function PlanCard({ card, userEmail, isLoggedIn }: { card: Card; userEmail?: str
       <p className={`text-xs font-semibold uppercase tracking-wider mb-1.5 ${hl ? 'text-brand-300' : 'text-surface-400'}`}>
         {card.name}
       </p>
-      <div className="flex items-baseline gap-1.5 mb-1">
-        <span className={`font-display text-5xl font-bold leading-none ${hl ? 'text-white' : 'text-surface-900'}`}>
+      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mb-1 min-w-0">
+        <span className={`font-display text-4xl lg:text-5xl font-bold leading-none ${hl ? 'text-white' : 'text-surface-900'}`}>
           {card.price}
         </span>
-        <span className={`text-sm ${hl ? 'text-brand-300' : 'text-surface-500'}`}>{card.period}</span>
+        <span className={`text-sm shrink-0 ${hl ? 'text-brand-300' : 'text-surface-500'}`}>{card.period}</span>
       </div>
-      <p className={`text-xs font-semibold mb-3 ${hl ? 'text-brand-400' : 'text-brand-600'}`}>{card.reports}</p>
+      <p className={`text-xs font-semibold mb-3 break-words ${hl ? 'text-brand-400' : 'text-brand-600'}`}>{card.reports}</p>
 
       <div className={`mb-6 h-px ${hl ? 'bg-brand-700/60' : 'bg-surface-100'}`} />
 
-      <ul className="flex flex-col gap-3 flex-1 mb-8">
+      <ul className="flex flex-col gap-3 flex-1 mb-8 min-w-0">
         {card.features.map(f => (
-          <li key={f} className="flex items-start gap-2.5 text-sm">
+          <li key={f} className="flex items-start gap-2.5 text-sm min-w-0">
             <Check
               className={`w-4 h-4 shrink-0 mt-0.5 ${hl ? 'text-brand-300' : 'text-success'}`}
               strokeWidth={2.5}
               aria-hidden="true"
             />
-            <span className={hl ? 'text-brand-100' : 'text-surface-600'}>{f}</span>
+            <span className={`leading-relaxed ${hl ? 'text-brand-100' : 'text-surface-600'}`}>{f}</span>
           </li>
         ))}
       </ul>
@@ -227,9 +227,9 @@ export default async function PricingPage() {
         <section className="bg-white border-b border-surface-200 pt-28 pb-16 px-4">
           <div className="max-w-3xl mx-auto text-center">
             <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest mb-3">{t('badge')}</p>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-surface-900 mb-4">
-              {t('tagline').split(',')[0]},{' '}
-              <span className="gradient-text">{t('tagline').split(',')[1]?.trim()}</span>
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-surface-900 mb-4 break-words">
+              {t('taglinePart1')}{' '}
+              <span className="gradient-text">{t('taglineHighlight')}</span>
             </h1>
             <p className="text-surface-500 text-lg leading-relaxed">
               {t('description')}
@@ -239,7 +239,7 @@ export default async function PricingPage() {
 
         {/* Plan cards */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
             {CARDS.map(card => <PlanCard key={card.id} card={card} userEmail={userEmail} isLoggedIn={isLoggedIn} />)}
           </div>
           <p className="text-center text-xs text-surface-400 mt-6">

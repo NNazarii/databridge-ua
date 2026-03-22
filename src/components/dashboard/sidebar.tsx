@@ -120,7 +120,7 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
         className="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 z-50"
         aria-label="Mobile navigation"
       >
-        <div className="flex items-center justify-around px-2 py-2">
+        <div className="flex items-center justify-around px-1 py-2">
           {NAV_ITEMS.map(({ href, labelKey, icon: Icon }) => {
             const active = isActive(href, pathname);
             return (
@@ -128,12 +128,12 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center gap-1 px-4 py-2 rounded-lg text-xs font-medium transition-colors ${
+                className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-[10px] sm:text-xs font-medium transition-colors text-center min-w-0 flex-1 ${
                   active ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
-                <Icon className="w-5 h-5" aria-hidden="true" />
-                {t(labelKey)}
+                <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span className="truncate w-full text-center leading-tight">{t(labelKey)}</span>
               </Link>
             );
           })}
@@ -141,10 +141,10 @@ export default function Sidebar({ userName, userEmail }: SidebarProps) {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex flex-col items-center gap-1 px-4 py-2 rounded-lg text-xs font-medium text-gray-500 hover:text-gray-700 transition-colors"
+            className="flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-[10px] sm:text-xs font-medium text-gray-500 hover:text-gray-700 transition-colors text-center min-w-0 flex-1"
           >
-            <LogOut className="w-5 h-5" aria-hidden="true" />
-            {t('logout')}
+            <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="truncate w-full text-center leading-tight">{t('logout')}</span>
           </button>
         </div>
       </nav>

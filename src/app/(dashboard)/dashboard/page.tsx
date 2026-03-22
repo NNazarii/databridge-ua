@@ -144,7 +144,7 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
         <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
             {t('reportsGenerated')}
           </p>
           <p className="mt-2 text-4xl font-bold text-gray-900">
@@ -156,7 +156,7 @@ export default async function DashboardPage() {
         </div>
 
         <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
             {t('reportsRemaining')}
           </p>
           <p className="mt-2 text-4xl font-bold text-blue-600">{reportsRemaining}</p>
@@ -164,7 +164,7 @@ export default async function DashboardPage() {
         </div>
 
         <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
             {t('currentPlan')}
           </p>
           <p className="mt-2 text-2xl font-bold text-gray-900">{capitalize(plan)}</p>

@@ -380,14 +380,14 @@ export default function SettingsPageClient({ profile }: { profile: ProfileData }
       </div>
 
       {/* Tab bar */}
-      <div className="flex gap-1 border-b border-gray-200">
+      <div className="flex gap-0.5 sm:gap-1 border-b border-gray-200 overflow-x-auto scrollbar-none">
         {TABS.map((tb) => (
           <button
             key={tb.id}
             type="button"
             onClick={() => setTab(tb.id)}
             className={
-              'px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ' +
+              'px-3 sm:px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px whitespace-nowrap shrink-0 ' +
               (tab === tb.id
                 ? 'border-brand-500 text-brand-600'
                 : 'border-transparent text-gray-500 hover:text-gray-700')

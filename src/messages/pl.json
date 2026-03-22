@@ -152,6 +152,8 @@
     "allPricesEur": "Wszystkie ceny w EUR, bez VAT. Subskrypcje rozliczane miesięcznie. Anuluj w dowolnym momencie.",
     "badge": "CENNIK",
     "tagline": "Przejrzyste ceny, bez ukrytych opłat",
+    "taglinePart1": "Przejrzyste ceny,",
+    "taglineHighlight": "bez ukrytych opłat",
     "description": "Zacznij od jednego raportu lub subskrybuj w celu ciągłego due diligence. Wszystkie ceny w EUR.",
     "noCardRequired": "Karta kredytowa nie jest wymagana",
     "compareAll": "Porównaj wszystkie plany i funkcje →",

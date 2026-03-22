@@ -69,7 +69,7 @@ export default function Features() {
           <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest mb-3">
             {t('featuresLabel')}
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-surface-900 mb-4">
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-surface-900 mb-4 break-words">
             {t('featuresTitlePart1')}{' '}
             <span className="gradient-text">{t('featuresTitleHighlight')}</span>
           </h2>
@@ -95,7 +95,7 @@ export default function Features() {
                 <Icon className={`w-7 h-7 ${iconColor}`} strokeWidth={1.75} aria-hidden="true" />
               </div>
 
-              <h3 className="font-display text-lg font-semibold text-surface-900 mb-2">
+              <h3 className="font-display text-base lg:text-lg font-semibold text-surface-900 mb-2 break-words hyphens-auto">
                 {t(titleKey as Parameters<typeof t>[0])}
               </h3>
               <p className="text-surface-500 text-sm leading-relaxed flex-1">
