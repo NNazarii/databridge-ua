@@ -55,8 +55,7 @@ export default function HowItWorks() {
             {t('howItWorksTitle')}
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-surface-900 mb-4">
-            From search to report{' '}
-            <span className="gradient-text">in three steps</span>
+            <span className="gradient-text">{t('howItWorksSubtitle')}</span>
           </h2>
           <p className="text-surface-500 text-lg leading-relaxed">
             {t('howItWorksSubtitle')}

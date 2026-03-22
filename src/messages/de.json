@@ -28,7 +28,10 @@
     "credits": "Credits",
     "viewPlans": "Pläne ansehen",
     "upgrade": "Upgrade",
-    "contactSales": "Vertrieb kontaktieren"
+    "contactSales": "Vertrieb kontaktieren",
+    "freePlan": "Kostenloser Plan",
+    "noPlan": "—",
+    "error": "Fehler"
   },
   "landing": {
     "badge": "Für EU-Compliance-Teams entwickelt",
@@ -47,6 +50,9 @@
     "reportGeneration": "Berichtserstellung",
     "euPartner": "EU-Partner-Ranking",
     "featuresTitle": "Alles für die Due-Diligence ukrainischer Unternehmen",
+    "featuresLabel": "Funktionen",
+    "featuresTitlePart1": "Alles für",
+    "featuresTitleHighlight": "ukrainische Compliance",
     "featuresSubtitle": "Umfassende Compliance-Prüfung auf Basis offizieller ukrainischer Register und internationaler Sanktionsdatenbanken.",
     "howItWorksTitle": "So funktioniert es",
     "howItWorksSubtitle": "Von der Suche zum verifizierten Bericht in drei einfachen Schritten",
@@ -58,7 +64,29 @@
     "step3Description": "Erhalten Sie einen umfassenden PDF-Compliance-Bericht direkt in Ihr Postfach.",
     "ctaTitle": "Bereit, Ihren nächsten ukrainischen Partner zu prüfen?",
     "ctaDescription": "Starten Sie mit einer kostenlosen Suche. Keine Kreditkarte erforderlich.",
-    "ctaButton": "Unternehmen jetzt suchen"
+    "ctaButton": "Unternehmen jetzt suchen",
+    "feature1Title": "Vollständige Compliance-Berichte",
+    "feature1Desc": "Umfassende PDF-Berichte zu Unternehmensstruktur, Eigentümeranalyse, Finanzzusammenfassung und Risikobewertung — formatiert für die behördliche Einreichung.",
+    "feature2Title": "Sanktionsprüfung",
+    "feature2Desc": "Abgleich mit OFAC SDN, EU-Konsolidierte Liste, UK-Sanktionen und UA NAZK-Listen. Erkennt direkte Entitätstentsprechungen, UBO-Verbindungen und indirekte Netzwerkexposition.",
+    "feature3Title": "Risikobewertung 0–100",
+    "feature3Desc": "Zusammengesetzter Score gewichtet über 5 Faktoren: Unternehmensstatus, Sanktionen, finanzielle Gesundheit, Gerichtsverfahren und Eigentumstransparenz.",
+    "feature4Title": "Mehrsprachige Ausgabe",
+    "feature4Desc": "Berichte auf Englisch, Polnisch oder Deutsch generieren — bereit für EU-grenzüberschreitende Compliance, CSDDD-Sorgfaltspflicht und Beschaffungsdokumentation.",
+    "feature5Title": "Kontinuierliches Monitoring",
+    "feature5Desc": "Automatische Benachrichtigungen, wenn ein überwachtes Unternehmen den Registrierungsstatus ändert, auf einer neuen Sanktionsliste erscheint oder Gerichtsverfahren einleitet.",
+    "feature6Title": "REST-API-Zugang",
+    "feature6Desc": "Compliance-Prüfungen direkt in Ihr ERP, CRM oder Beschaffungsplattform über eine saubere REST-API mit vollständiger Dokumentation integrieren (Pro+-Pläne).",
+    "stat1Value": "50.000+",
+    "stat1Label": "Geprüfte Unternehmen",
+    "stat2Value": "€4,2 Bio.",
+    "stat2Label": "EU-UA-Handelsvolumen",
+    "stat3Value": "< 2 Min.",
+    "stat3Label": "Berichtserstellung",
+    "stat4Value": "#3",
+    "stat4Label": "EU-Partner-Ranking",
+    "ctaSubtitle": "Schließen Sie sich 500+ EU-Compliance-Teams an, die DataBridge UA bereits zur Überprüfung ukrainischer Partner nutzen.",
+    "trustedBy": "Vertraut von Compliance-Teams bei"
   },
   "search": {
     "title": "Unternehmen suchen",
@@ -67,7 +95,10 @@
     "tryDifferent": "Versuchen Sie einen anderen Suchbegriff oder EDRPOU-Code",
     "sampleCompanies": "Beliebte Suchen:",
     "downloadSample": "Musterbericht herunterladen →",
-    "wantToSee": "Möchten Sie sehen, wie ein vollständiger Bericht aussieht?"
+    "wantToSee": "Möchten Sie sehen, wie ein vollständiger Bericht aussieht?",
+    "result": "Ergebnis",
+    "results": "Ergebnisse",
+    "selectCompany": "Wählen Sie ein Unternehmen zur Vorschau"
   },
   "company": {
     "edrpou": "EDRPOU",
@@ -94,7 +125,14 @@
     "useCredit": "1 Credit verwenden",
     "buyReport": "Bericht kaufen — €29",
     "reportDelivered": "Der Bericht wird an Ihre E-Mail gesendet. Kein Konto erforderlich.",
-    "backToSearch": "← Zurück zur Suche"
+    "backToSearch": "← Zurück zur Suche",
+    "notFound": "Unternehmen nicht gefunden",
+    "noFinancialData": "Keine Finanzdaten verfügbar.",
+    "noCourtCases": "Keine Gerichtsverfahren erfasst.",
+    "creditsAvailable": "Bericht-Credits verfügbar",
+    "oneTime": "einmalig",
+    "reportQueued": "Bericht in der Warteschlange! Weiterleitung zum Dashboard…",
+    "subscribeMore": "Für weitere Berichte abonnieren →"
   },
   "pricing": {
     "title": "Einfache, transparente Preise",
@@ -112,6 +150,24 @@
     "signUpToSubscribe": "Registrieren zum Abonnieren →",
     "enterprise": "Enterprise",
     "allPricesEur": "Alle Preise in EUR, zzgl. MwSt. Abonnements monatlich abgerechnet. Jederzeit kündbar.",
+    "badge": "PREISE",
+    "tagline": "Transparente Preise, keine versteckten Gebühren",
+    "description": "Beginnen Sie mit einem einzelnen Bericht oder abonnieren Sie für laufende Due Diligence. Alle Preise in EUR.",
+    "noCardRequired": "Keine Kreditkarte erforderlich",
+    "compareAll": "Alle Pläne und Funktionen vergleichen →",
+    "buyReport": "Bericht kaufen →",
+    "startFreeTrial": "Kostenlos starten →",
+    "contactSales": "Vertrieb kontaktieren →",
+    "custom": "Individuell",
+    "starterName": "Starter",
+    "professionalName": "Professional",
+    "enterpriseName": "Enterprise",
+    "starterDesc": "Für Teams mit gelegentlichen Compliance-Prüfungen",
+    "professionalDesc": "Für Compliance-Teams mit regelmäßigem Verifizierungsbedarf",
+    "enterpriseDesc": "Für große Organisationen mit individuellen Compliance-Anforderungen",
+    "reportsPerMonth5": "5 Berichte / Monat",
+    "reportsPerMonth20": "20 Berichte / Monat",
+    "faqTitle": "Häufig gestellte Fragen",
     "singleFeatures": {
       "fullReport": "Vollständiger Compliance-Bericht (PDF)",
       "riskScore": "Risikobewertung 0–100 mit Aufschlüsselung",
@@ -166,7 +222,14 @@
     "failed": "fehlgeschlagen",
     "subscription": "Abonnement",
     "freePlan": "Kostenloser Plan",
-    "processing": "Verarbeitung..."
+    "processing": "Verarbeitung...",
+    "upgradeLink": "Upgrade →",
+    "viewAll": "Alle ansehen →",
+    "reportCredits": "{count} Bericht-Credit | {count} Bericht-Credits",
+    "onFreePlan": "Sie nutzen den kostenlosen Plan.",
+    "usedOf": "{used} von {total} genutzt",
+    "viewPlans": "Pläne ansehen",
+    "manageSubscription": "Abonnement verwalten"
   },
   "reports": {
     "title": "Berichte",
@@ -183,7 +246,21 @@
     "noReports": "Noch keine Berichte",
     "noReportsDescription": "Suchen Sie ein Unternehmen, um Ihren ersten Compliance-Bericht zu erstellen",
     "searchCompanies": "Unternehmen suchen →",
-    "noMatches": "Keine Berichte entsprechen Ihren Filtern"
+    "noMatches": "Keine Berichte entsprechen Ihren Filtern",
+    "status_generating": "Wird erstellt",
+    "status_ready": "Bereit",
+    "status_failed": "Fehlgeschlagen",
+    "lang_en": "EN",
+    "lang_uk": "UK",
+    "lang_de": "DE",
+    "lang_pl": "PL",
+    "downloadPdf": "PDF herunterladen",
+    "retry": "Erneut versuchen",
+    "prev": "Vorherige",
+    "next": "Nächste",
+    "page": "Seite {current} von {total}",
+    "filterCount": "{filtered} von {total} Berichten entsprechen",
+    "retrying": "Erneuter Versuch…"
   },
   "settings": {
     "title": "Einstellungen",
@@ -219,13 +296,15 @@
     "upgradePlan": "Plan upgraden",
     "usageThisPeriod": "Berichtsnutzung in diesem Zeitraum",
     "paymentHistory": "Zahlungsverlauf",
-    "noPaymentsYet": "Noch keine Zahlungen."
+    "noPaymentsYet": "Noch keine Zahlungen.",
+    "used": "genutzt"
   },
   "checkout": {
     "success": "Zahlung erfolgreich!",
     "thankYou": "Vielen Dank für Ihren Kauf. Ihr Bericht wird erstellt und wird in Kürze an Ihre E-Mail gesendet.",
     "goToDashboard": "Zum Dashboard",
-    "generateAnother": "Weiteren Bericht erstellen"
+    "generateAnother": "Weiteren Bericht erstellen",
+    "redirecting": "Weiterleitung zum Dashboard in {seconds} Sekunden…"
   },
   "auth": {
     "loginTitle": "Bei DataBridge UA anmelden",
@@ -237,7 +316,32 @@
     "forgotPassword": "Passwort vergessen?",
     "noAccount": "Noch kein Konto?",
     "hasAccount": "Haben Sie bereits ein Konto?",
-    "orContinueWith": "Oder weiter mit"
+    "orContinueWith": "Oder weiter mit",
+    "welcomeBack": "Willkommen zurück",
+    "signInToContinue": "Melden Sie sich bei Ihrem Konto an, um fortzufahren",
+    "workEmail": "Geschäftliche E-Mail",
+    "emailPlaceholder": "sie@unternehmen.de",
+    "passwordPlaceholder": "••••••••",
+    "signingIn": "Anmeldung läuft…",
+    "signIn": "Anmelden",
+    "continueWithGoogle": "Mit Google fortfahren",
+    "noAccountSignUp": "Noch kein Konto?",
+    "hasAccountSignIn": "Haben Sie bereits ein Konto?",
+    "createAccount": "Konto erstellen",
+    "joinTeams": "Schließen Sie sich 500+ EU-Compliance-Teams an",
+    "fullName": "Vollständiger Name",
+    "fullNamePlaceholder": "Maria Müller",
+    "creatingAccount": "Konto wird erstellt…",
+    "signUpFree": "Kostenlos registrieren",
+    "haveAccount": "Haben Sie ein Konto?",
+    "forgotPasswordTitle": "Passwort zurücksetzen",
+    "forgotPasswordDesc": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Zurücksetz-Link.",
+    "sendResetLink": "Zurücksetz-Link senden",
+    "backToLogin": "Zurück zur Anmeldung",
+    "checkEmail": "Überprüfen Sie Ihre E-Mail",
+    "emailSentTo": "Wir haben einen Bestätigungslink gesendet an",
+    "clickToActivate": "Klicken Sie darauf, um Ihr Konto zu aktivieren.",
+    "companyOptional": "Unternehmen (optional)"
   },
   "footer": {
     "description": "Automatisierte Compliance-Verifizierung für ukrainische Unternehmen. Für EU-Beschaffung, Banking und Rechtsteams.",
@@ -252,6 +356,12 @@
     "privacy": "Datenschutzerklärung",
     "cookies": "Cookie-Richtlinie",
     "gdpr": "DSGVO",
-    "allRights": "© 2026 DataBridge UA. Alle Rechte vorbehalten."
+    "allRights": "© 2026 DataBridge UA. Alle Rechte vorbehalten.",
+    "searchCompanies": "Unternehmen suchen",
+    "apiDocs": "API-Dokumentation",
+    "gdprBadge": "DSGVO-konform",
+    "csdddBadge": "CSDDD",
+    "dataDisclaimer": "Daten aus ukrainischen offenen Registern (EDR, PROZORRO, Gerichtsdatenbanken) und internationalen Sanktionslisten. Täglich aktualisiert.",
+    "madeIn": "Mit ❤️ für EU-Compliance-Teams entwickelt"
   }
 }

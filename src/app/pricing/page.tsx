@@ -163,11 +163,11 @@ export default async function PricingPage() {
     },
     {
       id:          'starter',
-      name:        'Starter',
+      name:        t('starterName'),
       price:       '€199',
       period:      t('perMonth'),
-      reports:     '10 reports / month',
-      description: 'For teams running regular checks on Ukrainian business partners.',
+      reports:     t('reportsPerMonth5'),
+      description: t('starterDesc'),
       features: [
         t('starterFeatures.allSingle'),
         t('starterFeatures.dashboard'),
@@ -181,11 +181,11 @@ export default async function PricingPage() {
     },
     {
       id:          'professional',
-      name:        'Professional',
+      name:        t('professionalName'),
       price:       '€499',
       period:      t('perMonth'),
-      reports:     '50 reports / month',
-      description: 'For compliance teams with ongoing Ukrainian partner monitoring needs.',
+      reports:     t('reportsPerMonth20'),
+      description: t('professionalDesc'),
       features: [
         t('professionalFeatures.allStarter'),
         t('professionalFeatures.monitoring'),
@@ -201,11 +201,11 @@ export default async function PricingPage() {
     },
     {
       id:          'enterprise',
-      name:        t('enterprise'),
+      name:        t('enterpriseName'),
       price:       '€999',
       period:      t('perMonth'),
       reports:     t('unlimitedReports'),
-      description: 'For organisations with high-volume workflows and custom integration needs.',
+      description: t('enterpriseDesc'),
       features: [
         t('enterpriseFeatures.allPro'),
         t('enterpriseFeatures.whiteLabel'),
@@ -213,7 +213,7 @@ export default async function PricingPage() {
         t('enterpriseFeatures.sla'),
         t('enterpriseFeatures.accountManager'),
       ],
-      cta:         'Contact Sales',
+      cta:         t('contactSales'),
       ctaHref:     '/contact?plan=enterprise',
       highlighted: false,
     },
@@ -226,13 +226,13 @@ export default async function PricingPage() {
         {/* Hero */}
         <section className="bg-white border-b border-surface-200 pt-28 pb-16 px-4">
           <div className="max-w-3xl mx-auto text-center">
-            <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest mb-3">{t('title')}</p>
+            <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest mb-3">{t('badge')}</p>
             <h1 className="font-display text-4xl sm:text-5xl font-bold text-surface-900 mb-4">
-              Transparent pricing,{' '}
-              <span className="gradient-text">no hidden fees</span>
+              {t('tagline').split(',')[0]},{' '}
+              <span className="gradient-text">{t('tagline').split(',')[1]?.trim()}</span>
             </h1>
             <p className="text-surface-500 text-lg leading-relaxed">
-              {t('subtitle')}
+              {t('description')}
             </p>
           </div>
         </section>
@@ -250,7 +250,7 @@ export default async function PricingPage() {
         {/* FAQ */}
         <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-24">
           <h2 className="font-display text-2xl font-bold text-surface-900 text-center mb-10">
-            Frequently Asked Questions
+            {t('faqTitle')}
           </h2>
           <PricingFaq />
         </section>

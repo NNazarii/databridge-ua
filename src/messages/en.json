@@ -28,7 +28,10 @@
     "credits": "credits",
     "viewPlans": "View Plans",
     "upgrade": "Upgrade",
-    "contactSales": "Contact Sales"
+    "contactSales": "Contact Sales",
+    "freePlan": "Free Plan",
+    "noPlan": "—",
+    "error": "Error"
   },
   "landing": {
     "badge": "Built for EU compliance teams",
@@ -47,6 +50,9 @@
     "reportGeneration": "Report generation",
     "euPartner": "EU partner rank",
     "featuresTitle": "Everything you need for Ukrainian company due diligence",
+    "featuresLabel": "Features",
+    "featuresTitlePart1": "Everything you need for",
+    "featuresTitleHighlight": "Ukrainian compliance",
     "featuresSubtitle": "Comprehensive compliance verification powered by official Ukrainian registries and international sanctions databases.",
     "howItWorksTitle": "How it works",
     "howItWorksSubtitle": "From search to verified report in three simple steps",
@@ -58,7 +64,29 @@
     "step3Description": "Receive a comprehensive PDF compliance report delivered to your email.",
     "ctaTitle": "Ready to verify your next Ukrainian partner?",
     "ctaDescription": "Start with a free search. No credit card required.",
-    "ctaButton": "Search Companies Now"
+    "ctaButton": "Search Companies Now",
+    "feature1Title": "Full Compliance Reports",
+    "feature1Desc": "Comprehensive PDF reports covering company structure, ownership analysis, financial summary, and risk assessment — formatted for regulatory submission.",
+    "feature2Title": "Sanctions Screening",
+    "feature2Desc": "Cross-referenced against OFAC SDN, EU Consolidated, UK Sanctions, and UA NAZK lists. Detects direct entity matches, UBO links, and indirect network exposure.",
+    "feature3Title": "Risk Score 0–100",
+    "feature3Desc": "Composite score weighted across 5 factors: company status, sanctions, financial health, legal proceedings, and ownership transparency.",
+    "feature4Title": "Multi-Language Output",
+    "feature4Desc": "Generate reports in English, Polish, or German — ready for EU cross-border compliance, CSDDD due diligence, and procurement documentation.",
+    "feature5Title": "Ongoing Monitoring",
+    "feature5Desc": "Automatic alerts when a monitored company changes registration status, appears on a new sanctions list, or files court proceedings.",
+    "feature6Title": "REST API Access",
+    "feature6Desc": "Integrate compliance checks directly into your ERP, CRM, or procurement platform via a clean REST API with full documentation (Pro+ plans).",
+    "stat1Value": "50,000+",
+    "stat1Label": "Companies verified",
+    "stat2Value": "€4.2T",
+    "stat2Label": "EU-UA trade volume",
+    "stat3Value": "< 2 min",
+    "stat3Label": "Report generation",
+    "stat4Value": "#3",
+    "stat4Label": "EU partner rank",
+    "ctaSubtitle": "Join 500+ EU compliance teams already using DataBridge UA to verify Ukrainian partners.",
+    "trustedBy": "Trusted by compliance teams at"
   },
   "search": {
     "title": "Search Companies",
@@ -67,7 +95,10 @@
     "tryDifferent": "Try a different search term or EDRPOU code",
     "sampleCompanies": "Popular searches:",
     "downloadSample": "Download a sample report →",
-    "wantToSee": "Want to see what a full report looks like?"
+    "wantToSee": "Want to see what a full report looks like?",
+    "result": "result",
+    "results": "results",
+    "selectCompany": "Select a company to preview"
   },
   "company": {
     "edrpou": "EDRPOU",
@@ -94,7 +125,14 @@
     "useCredit": "Use 1 Credit",
     "buyReport": "Buy Report — €29",
     "reportDelivered": "Report will be delivered to your email. No account needed.",
-    "backToSearch": "← Back to search"
+    "backToSearch": "← Back to search",
+    "notFound": "Company not found",
+    "noFinancialData": "No financial data available.",
+    "noCourtCases": "No court cases on record.",
+    "creditsAvailable": "report credits available",
+    "oneTime": "one-time",
+    "reportQueued": "Report queued! Redirecting to dashboard…",
+    "subscribeMore": "Subscribe for more reports →"
   },
   "pricing": {
     "title": "Simple, transparent pricing",
@@ -112,6 +150,24 @@
     "signUpToSubscribe": "Sign Up to Subscribe →",
     "enterprise": "Enterprise",
     "allPricesEur": "All prices in EUR, exclusive of VAT. Subscriptions billed monthly. Cancel anytime.",
+    "badge": "PRICING",
+    "tagline": "Transparent pricing, no hidden fees",
+    "description": "Start with a single report or subscribe for ongoing due diligence. All prices in EUR.",
+    "noCardRequired": "No credit card required",
+    "compareAll": "Compare all plans and features →",
+    "buyReport": "Buy Report →",
+    "startFreeTrial": "Start Free Trial →",
+    "contactSales": "Contact Sales →",
+    "custom": "Custom",
+    "starterName": "Starter",
+    "professionalName": "Professional",
+    "enterpriseName": "Enterprise",
+    "starterDesc": "For teams running occasional compliance checks",
+    "professionalDesc": "For compliance teams with regular verification needs",
+    "enterpriseDesc": "For large organizations requiring custom compliance solutions",
+    "reportsPerMonth5": "5 reports / month",
+    "reportsPerMonth20": "20 reports / month",
+    "faqTitle": "Frequently Asked Questions",
     "singleFeatures": {
       "fullReport": "Full compliance report (PDF)",
       "riskScore": "Risk score 0–100 with breakdown",
@@ -166,7 +222,14 @@
     "failed": "failed",
     "subscription": "Subscription",
     "freePlan": "Free Plan",
-    "processing": "Processing..."
+    "processing": "Processing...",
+    "upgradeLink": "Upgrade →",
+    "viewAll": "View all →",
+    "reportCredits": "{count} report credit | {count} report credits",
+    "onFreePlan": "You are on the Free Plan.",
+    "usedOf": "{used} of {total} used",
+    "viewPlans": "View Plans",
+    "manageSubscription": "Manage Subscription"
   },
   "reports": {
     "title": "Reports",
@@ -183,7 +246,21 @@
     "noReports": "No reports yet",
     "noReportsDescription": "Search for a company to generate your first compliance report",
     "searchCompanies": "Search Companies →",
-    "noMatches": "No reports match your filters"
+    "noMatches": "No reports match your filters",
+    "status_generating": "Generating",
+    "status_ready": "Ready",
+    "status_failed": "Failed",
+    "lang_en": "EN",
+    "lang_uk": "UK",
+    "lang_de": "DE",
+    "lang_pl": "PL",
+    "downloadPdf": "Download PDF",
+    "retry": "Retry",
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page {current} of {total}",
+    "filterCount": "{filtered} of {total} reports match",
+    "retrying": "Retrying…"
   },
   "settings": {
     "title": "Settings",
@@ -219,13 +296,15 @@
     "upgradePlan": "Upgrade plan",
     "usageThisPeriod": "Report usage this period",
     "paymentHistory": "Payment history",
-    "noPaymentsYet": "No payments yet."
+    "noPaymentsYet": "No payments yet.",
+    "used": "used"
   },
   "checkout": {
     "success": "Payment Successful!",
     "thankYou": "Thank you for your purchase. Your report is being generated and will be delivered to your email shortly.",
     "goToDashboard": "Go to Dashboard",
-    "generateAnother": "Generate Another Report"
+    "generateAnother": "Generate Another Report",
+    "redirecting": "Redirecting to dashboard in {seconds} seconds…"
   },
   "auth": {
     "loginTitle": "Log in to DataBridge UA",
@@ -237,7 +316,32 @@
     "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
-    "orContinueWith": "Or continue with"
+    "orContinueWith": "Or continue with",
+    "welcomeBack": "Welcome back",
+    "signInToContinue": "Sign in to your account to continue",
+    "workEmail": "Work email",
+    "emailPlaceholder": "you@company.com",
+    "passwordPlaceholder": "••••••••",
+    "signingIn": "Signing in…",
+    "signIn": "Sign In",
+    "continueWithGoogle": "Continue with Google",
+    "noAccountSignUp": "Don't have an account?",
+    "hasAccountSignIn": "Already have an account?",
+    "createAccount": "Create your account",
+    "joinTeams": "Join 500+ EU compliance teams",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Jane Smith",
+    "creatingAccount": "Creating account…",
+    "signUpFree": "Sign Up Free",
+    "haveAccount": "Have an account?",
+    "forgotPasswordTitle": "Reset your password",
+    "forgotPasswordDesc": "Enter your email and we'll send a reset link.",
+    "sendResetLink": "Send Reset Link",
+    "backToLogin": "Back to login",
+    "checkEmail": "Check your email",
+    "emailSentTo": "We sent a confirmation link to",
+    "clickToActivate": "Click it to activate your account.",
+    "companyOptional": "Company (optional)"
   },
   "footer": {
     "description": "Automated compliance verification for Ukrainian companies. Built for EU procurement, banking, and legal teams.",
@@ -252,6 +356,12 @@
     "privacy": "Privacy Policy",
     "cookies": "Cookie Policy",
     "gdpr": "GDPR",
-    "allRights": "© 2026 DataBridge UA. All rights reserved."
+    "allRights": "© 2026 DataBridge UA. All rights reserved.",
+    "searchCompanies": "Search Companies",
+    "apiDocs": "API Docs",
+    "gdprBadge": "GDPR-aware",
+    "csdddBadge": "CSDDD",
+    "dataDisclaimer": "Data sourced from Ukrainian open registries (EDR, PROZORRO, court databases) and international sanctions lists. Updated daily.",
+    "madeIn": "Made with ❤️ for EU compliance teams"
   }
 }

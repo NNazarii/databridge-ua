@@ -1,108 +1,111 @@
+'use client';
+
 import Link from 'next/link';
 import { Check, ArrowRight } from 'lucide-react';
-
-interface Plan {
-  name:        string;
-  price:       string;
-  period:      string;
-  description: string;
-  features:    string[];
-  cta:         string;
-  href:        string;
-  badge?:      string;
-  variant:     'default' | 'featured' | 'enterprise';
-}
-
-const PLANS: Plan[] = [
-  {
-    name:        'Single Report',
-    price:       '€29',
-    period:      'one-time',
-    description: 'Perfect for occasional due diligence on individual Ukrainian companies.',
-    features: [
-      'Full PDF compliance report',
-      'Sanctions screening — 4 lists',
-      'Risk score 0–100 with breakdown',
-      'EN / PL / DE language',
-      '24-hour delivery',
-    ],
-    cta:     'Buy Report',
-    href:    '/pricing',
-    variant: 'default',
-  },
-  {
-    name:        'Professional',
-    price:       '€499',
-    period:      '/month',
-    description: 'For compliance teams running regular due diligence on Ukrainian partners.',
-    features: [
-      '50 reports per month',
-      'All sanctions lists + UBO screening',
-      'Ongoing monitoring & alerts',
-      'REST API access',
-      'Priority support',
-    ],
-    cta:     'Start Free Trial',
-    href:    '/pricing',
-    badge:   'Most Popular',
-    variant: 'featured',
-  },
-  {
-    name:        'Enterprise',
-    price:       'Custom',
-    period:      '',
-    description: 'For organisations with high-volume compliance workflows and custom integration needs.',
-    features: [
-      'Unlimited reports',
-      'Custom SLA & integrations',
-      'White-label option',
-      'Dedicated account manager',
-      'On-premise deployment',
-    ],
-    cta:     'Contact Sales',
-    href:    '/pricing',
-    variant: 'enterprise',
-  },
-];
-
-// Per-variant style maps
-const CARD: Record<Plan['variant'], string> = {
-  default:    'bg-white border border-surface-200',
-  featured:   'bg-gradient-to-b from-brand-800 to-brand-950 border border-brand-700/60 shadow-[0_20px_60px_-10px_rgba(37,119,235,0.45)]',
-  enterprise: 'bg-white border border-surface-200',
-};
-const HEADING: Record<Plan['variant'], string> = {
-  default:    'text-surface-900',
-  featured:   'text-white',
-  enterprise: 'text-surface-900',
-};
-const DESC: Record<Plan['variant'], string> = {
-  default:    'text-surface-500',
-  featured:   'text-brand-300',
-  enterprise: 'text-surface-500',
-};
-const PRICE_VAL: Record<Plan['variant'], string> = {
-  default:    'text-surface-900',
-  featured:   'text-white',
-  enterprise: 'text-surface-900',
-};
-const PRICE_PER: Record<Plan['variant'], string> = {
-  default:    'text-surface-500',
-  featured:   'text-brand-300',
-  enterprise: 'text-surface-500',
-};
-const FEAT_ITEM: Record<Plan['variant'], string> = {
-  default:    'text-surface-600',
-  featured:   'text-brand-100',
-  enterprise: 'text-surface-600',
-};
-const CHECK: Record<Plan['variant'], string> = {
-  default:    'text-success',
-  featured:   'text-brand-300',
-  enterprise: 'text-success',
-};
+import { useTranslations } from 'next-intl';
 
 export default function PricingPreview() {
+  const t = useTranslations('pricing');
+  const tCommon = useTranslations('common');
+
+  type PlanVariant = 'default' | 'featured' | 'enterprise';
+
+  interface Plan {
+    name:        string;
+    price:       string;
+    period:      string;
+    description: string;
+    features:    string[];
+    cta:         string;
+    href:        string;
+    badge?:      string;
+    variant:     PlanVariant;
+  }
+
+  const PLANS: Plan[] = [
+    {
+      name:        t('singleReport'),
+      price:       '€29',
+      period:      t('oneTime'),
+      description: t('findCompanyFirst'),
+      features: [
+        t('singleFeatures.fullReport'),
+        t('singleFeatures.sanctions'),
+        t('singleFeatures.riskScore'),
+        t('singleFeatures.languages'),
+        t('singleFeatures.legal'),
+      ],
+      cta:     t('buyReport'),
+      href:    '/pricing',
+      variant: 'default',
+    },
+    {
+      name:        t('professionalName'),
+      price:       '€499',
+      period:      t('perMonth'),
+      description: t('professionalDesc'),
+      features: [
+        t('reportsPerMonth20'),
+        t('professionalFeatures.allStarter'),
+        t('professionalFeatures.monitoring'),
+        t('professionalFeatures.api'),
+        t('professionalFeatures.dedicatedSupport'),
+      ],
+      cta:     t('startFreeTrial'),
+      href:    '/pricing',
+      badge:   t('mostPopular'),
+      variant: 'featured',
+    },
+    {
+      name:        t('enterpriseName'),
+      price:       t('custom'),
+      period:      '',
+      description: t('enterpriseDesc'),
+      features: [
+        t('enterpriseFeatures.allPro'),
+        t('enterpriseFeatures.whiteLabel'),
+        t('enterpriseFeatures.customIntegrations'),
+        t('enterpriseFeatures.sla'),
+        t('enterpriseFeatures.accountManager'),
+      ],
+      cta:     tCommon('contactSales'),
+      href:    '/pricing',
+      variant: 'enterprise',
+    },
+  ];
+
+  // Per-variant style maps
+  const CARD: Record<PlanVariant, string> = {
+    default:    'bg-white border border-surface-200',
+    featured:   'bg-gradient-to-b from-brand-800 to-brand-950 border border-brand-700/60 shadow-[0_20px_60px_-10px_rgba(37,119,235,0.45)]',
+    enterprise: 'bg-white border border-surface-200',
+  };
+  const DESC: Record<PlanVariant, string> = {
+    default:    'text-surface-500',
+    featured:   'text-brand-300',
+    enterprise: 'text-surface-500',
+  };
+  const PRICE_VAL: Record<PlanVariant, string> = {
+    default:    'text-surface-900',
+    featured:   'text-white',
+    enterprise: 'text-surface-900',
+  };
+  const PRICE_PER: Record<PlanVariant, string> = {
+    default:    'text-surface-500',
+    featured:   'text-brand-300',
+    enterprise: 'text-surface-500',
+  };
+  const FEAT_ITEM: Record<PlanVariant, string> = {
+    default:    'text-surface-600',
+    featured:   'text-brand-100',
+    enterprise: 'text-surface-600',
+  };
+  const CHECK: Record<PlanVariant, string> = {
+    default:    'text-success',
+    featured:   'text-brand-300',
+    enterprise: 'text-success',
+  };
+
   return (
     <section id="pricing" className="bg-surface-50 py-16 sm:py-20 lg:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -110,14 +113,14 @@ export default function PricingPreview() {
         {/* Section header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
           <p className="text-sm font-semibold text-brand-600 uppercase tracking-widest mb-3">
-            Pricing
+            {t('badge')}
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-surface-900 mb-4">
-            Transparent pricing,{' '}
-            <span className="gradient-text">no hidden fees</span>
+            {t('tagline').split(',')[0]},{' '}
+            <span className="gradient-text">{t('tagline').split(',')[1]?.trim()}</span>
           </h2>
           <p className="text-surface-500 text-lg leading-relaxed">
-            Start with a single report or subscribe for ongoing Ukrainian compliance monitoring.
+            {t('description')}
           </p>
         </div>
 
@@ -195,7 +198,7 @@ export default function PricingPreview() {
               {/* "No credit card required" for featured */}
               {plan.variant === 'featured' && (
                 <p className="text-center text-xs text-brand-400 mt-3">
-                  No credit card required
+                  {t('noCardRequired')}
                 </p>
               )}
             </div>
@@ -207,7 +210,7 @@ export default function PricingPreview() {
             href="/pricing"
             className="text-sm text-brand-600 hover:text-brand-700 font-medium inline-flex items-center gap-1 transition-colors"
           >
-            Compare all plans and features
+            {t('compareAll')}
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </div>

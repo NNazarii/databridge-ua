@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 export default function AutoRedirect() {
   const router  = useRouter();
+  const t = useTranslations('checkout');
   const [secs, setSecs] = useState(10);
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export default function AutoRedirect() {
 
   return (
     <p className="mt-6 text-xs text-gray-400">
-      Redirecting to dashboard in {secs} second{secs !== 1 ? 's' : ''}…
+      {t('redirecting', { seconds: secs })}
     </p>
   );
 }

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 
 export default function Hero() {
   const t = useTranslations('landing');
+  const tCommon = useTranslations('common');
   const router = useRouter();
   const [query, setQuery] = useState('');
 
@@ -18,10 +19,10 @@ export default function Hero() {
   ] as const;
 
   const STATS = [
-    { value: '128+',   label: t('dataSources') },
-    { value: '€26.8B', label: t('tradeVolume') },
-    { value: '<30s',   label: t('reportGeneration') },
-    { value: '#4',     label: t('euPartner') },
+    { value: t('stat1Value'), label: t('stat1Label') },
+    { value: t('stat2Value'), label: t('stat2Label') },
+    { value: t('stat3Value'), label: t('stat3Label') },
+    { value: t('stat4Value'), label: t('stat4Label') },
   ] as const;
 
   function handleSearch(e: React.FormEvent) {
@@ -89,7 +90,7 @@ export default function Hero() {
             type="submit"
             className="btn-primary px-8 py-4 text-base whitespace-nowrap shrink-0"
           >
-            Search
+            {tCommon('search')}
           </button>
         </form>
 

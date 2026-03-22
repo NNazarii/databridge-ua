@@ -50,7 +50,7 @@ function RiskGauge({ score, level }: { score: number; level: RiskLevel }) {
         </text>
       </svg>
       <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ring-1 ring-inset ${getRiskBgColor(level)}`}>
-        {level.charAt(0).toUpperCase() + level.slice(1)} Risk
+        {level.charAt(0).toUpperCase() + level.slice(1)}
       </span>
     </div>
   );
@@ -91,6 +91,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 // ── Main component ───────────────────────────────────────────
 export default function ReportPreview({ edrpou }: ReportPreviewProps) {
   const t = useTranslations('company');
+  const tCommon = useTranslations('common');
   const router = useRouter();
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -162,7 +163,7 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 h-64 text-surface-400">
         <Loader2 className="w-8 h-8 animate-spin" />
-        <p className="text-sm">Loading company data…</p>
+        <p className="text-sm">{tCommon('loading')}</p>
       </div>
     );
   }
@@ -171,7 +172,7 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 h-64 text-surface-400">
         <AlertTriangle className="w-8 h-8 text-warning" />
-        <p className="text-sm">{error ?? 'Company not found'}</p>
+        <p className="text-sm">{error ?? t('notFound')}</p>
       </div>
     );
   }
@@ -258,12 +259,12 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
             <Row label={t('totalAssets')} value={formatUAH(latest.assets)} />
             {latest.employees && <Row label={t('employees')} value={latest.employees.toLocaleString()} />}
           </>
-        ) : <p className="text-sm text-surface-400">No financial data available.</p>}
+        ) : <p className="text-sm text-surface-400">{t('noFinancialData')}</p>}
       </Section>
 
       <Section title={t('legal')} badge={openCases.length > 0 ? `${openCases.length} ${t('open')}` : undefined}>
         {c.courtCases.length === 0
-          ? <p className="text-sm text-surface-400">No court cases on record.</p>
+          ? <p className="text-sm text-surface-400">{t('noCourtCases')}</p>
           : c.courtCases.map(cc => (
             <div key={cc.id} className="text-sm">
               <div className="flex items-center gap-2 mb-0.5">
@@ -287,12 +288,12 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
           <p className="text-white font-display text-2xl font-bold mb-0.5">
             {userProfile.reportsRemaining}
             <span className="text-brand-300 text-sm font-normal ml-1.5">
-              report credit{userProfile.reportsRemaining !== 1 ? 's' : ''} available
+              {t('creditsAvailable')}
             </span>
           </p>
         ) : (
           <p className="text-white font-display text-2xl font-bold mb-0.5">
-            €29 <span className="text-brand-300 text-sm font-normal">one-time</span>
+            €29 <span className="text-brand-300 text-sm font-normal">{t('oneTime')}</span>
           </p>
         )}
         <p className="text-brand-300 text-xs mb-4">EN / PL / DE · {t('deliveredIn')}</p>
@@ -317,14 +318,14 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
         {generated ? (
           <div className="flex items-center justify-center gap-2 bg-white/10 text-white rounded-xl px-6 py-3 text-sm font-semibold">
             <CheckCircle className="w-4 h-4 text-green-400" aria-hidden="true" />
-            Report queued! Redirecting to dashboard…
+            {t('reportQueued')}
           </div>
 
         ) : userProfile === null ? (
           /* Still resolving auth — show disabled placeholder */
           <button disabled className="inline-flex items-center justify-center gap-2 bg-white/60 text-brand-700 font-semibold text-sm px-6 py-3 rounded-xl w-full cursor-not-allowed">
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            Loading…
+            {tCommon('loading')}
           </button>
 
         ) : userProfile && userProfile.reportsRemaining > 0 ? (
@@ -357,7 +358,7 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
               href="/pricing"
               className="text-brand-300 hover:text-white text-xs text-center transition-colors"
             >
-              Subscribe for more reports →
+              {t('subscribeMore')}
             </Link>
           </div>
 

@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { Shield, Github, Linkedin, Twitter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-const COMPLIANCE_BADGES = [
-  { label: 'GDPR-aware design', color: 'bg-brand-500/10 text-brand-300 ring-brand-500/25' },
-  { label: 'CSDDD',             color: 'bg-success/10 text-emerald-400 ring-success/25' },
+const COMPLIANCE_BADGE_COLORS = [
+  'bg-brand-500/10 text-brand-300 ring-brand-500/25',
+  'bg-success/10 text-emerald-400 ring-success/25',
 ] as const;
 
 const SOCIAL_LINKS = [
@@ -18,13 +18,20 @@ const SOCIAL_LINKS = [
 export default function Footer() {
   const t = useTranslations('footer');
 
+  const tCommon = useTranslations('common');
+
+  const COMPLIANCE_BADGES = [
+    { labelKey: 'gdprBadge' as const, color: COMPLIANCE_BADGE_COLORS[0] },
+    { labelKey: 'csdddBadge' as const, color: COMPLIANCE_BADGE_COLORS[1] },
+  ];
+
   const PRODUCT_LINKS = [
-    { href: '/search',        label: t('product') + ' — Search' },
-    { href: '/pricing',       label: 'Pricing' },
-    { href: '/#features',     label: 'Features' },
-    { href: '/#how-it-works', label: 'How it Works' },
-    { href: '/api-docs',      label: 'API Docs' },
-  ] as const;
+    { href: '/search',        label: t('searchCompanies') },
+    { href: '/pricing',       label: tCommon('pricing') },
+    { href: '/#features',     label: tCommon('features') },
+    { href: '/#how-it-works', label: tCommon('howItWorks') },
+    { href: '/api-docs',      label: t('apiDocs') },
+  ];
 
   const LEGAL_LINKS = [
     { href: '/privacy', label: t('privacy') },
@@ -63,12 +70,12 @@ export default function Footer() {
 
             {/* Compliance badges */}
             <div className="flex flex-wrap gap-2 mb-6">
-              {COMPLIANCE_BADGES.map(({ label, color }) => (
+              {COMPLIANCE_BADGES.map(({ labelKey, color }) => (
                 <span
-                  key={label}
+                  key={labelKey}
                   className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ring-1 ${color}`}
                 >
-                  {label}
+                  {t(labelKey)}
                 </span>
               ))}
             </div>
@@ -154,8 +161,7 @@ export default function Footer() {
             {t('allRights')}
           </p>
           <p className="text-xs text-surface-600 text-center sm:text-right max-w-sm">
-            Data sourced from Ukrainian open registries (EDR, NACP, OpenProcurement).
-            Not legal advice — for informational purposes only.
+            {t('dataDisclaimer')}
           </p>
         </div>
       </div>

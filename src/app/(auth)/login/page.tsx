@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { createSupabaseBrowser } from '@/lib/supabase';
 import { setLocaleCookie } from '@/lib/locale';
+import { useTranslations } from 'next-intl';
 
 function GoogleIcon() {
   return (
@@ -19,6 +20,8 @@ function GoogleIcon() {
 }
 
 export default function LoginPage() {
+  const t = useTranslations('auth');
+  const tCommon = useTranslations('common');
   const router = useRouter();
   const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
@@ -86,10 +89,10 @@ export default function LoginPage() {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-surface-200 px-8 py-10">
       <h1 className="font-display text-2xl font-bold text-surface-900 text-center mb-1">
-        Welcome back
+        {t('welcomeBack')}
       </h1>
       <p className="text-sm text-surface-500 text-center mb-7">
-        Sign in to your account to continue
+        {t('signInToContinue')}
       </p>
 
       {/* Error */}
@@ -107,7 +110,7 @@ export default function LoginPage() {
       <form onSubmit={handleLogin} className="space-y-4" noValidate>
         <div>
           <label htmlFor="email" className="block text-sm font-medium text-surface-700 mb-1.5">
-            Work email
+            {t('workEmail')}
           </label>
           <input
             id="email"
@@ -117,20 +120,20 @@ export default function LoginPage() {
             value={email}
             onChange={e => setEmail(e.target.value)}
             className="input-field"
-            placeholder="you@company.com"
+            placeholder={t('emailPlaceholder')}
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label htmlFor="password" className="text-sm font-medium text-surface-700">
-              Password
+              {t('passwordLabel')}
             </label>
             <Link
               href="/forgot-password"
               className="text-xs text-brand-600 hover:text-brand-700 font-medium"
             >
-              Forgot password?
+              {t('forgotPassword')}
             </Link>
           </div>
           <input
@@ -141,7 +144,7 @@ export default function LoginPage() {
             value={password}
             onChange={e => setPassword(e.target.value)}
             className="input-field"
-            placeholder="••••••••"
+            placeholder={t('passwordPlaceholder')}
           />
         </div>
 
@@ -151,7 +154,7 @@ export default function LoginPage() {
           className="btn-primary w-full py-3 mt-2 gap-2"
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-          {loading ? 'Signing in…' : 'Sign In'}
+          {loading ? t('signingIn') : t('signIn')}
         </button>
       </form>
 
@@ -161,7 +164,7 @@ export default function LoginPage() {
           <div className="w-full border-t border-surface-200" />
         </div>
         <div className="relative flex justify-center">
-          <span className="bg-white px-3 text-xs text-surface-400">or continue with</span>
+          <span className="bg-white px-3 text-xs text-surface-400">{t('orContinueWith')}</span>
         </div>
       </div>
 
@@ -173,13 +176,13 @@ export default function LoginPage() {
         className="btn-secondary w-full py-3 gap-3"
       >
         <GoogleIcon />
-        Continue with Google
+        {t('continueWithGoogle')}
       </button>
 
       <p className="text-center text-sm text-surface-500 mt-7">
-        Don&apos;t have an account?{' '}
+        {t('noAccountSignUp')}{' '}
         <Link href="/signup" className="text-brand-600 hover:text-brand-700 font-semibold">
-          Sign up
+          {tCommon('signUp')}
         </Link>
       </p>
     </div>

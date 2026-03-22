@@ -28,7 +28,10 @@
     "credits": "kredytów",
     "viewPlans": "Zobacz plany",
     "upgrade": "Ulepsz plan",
-    "contactSales": "Kontakt ze sprzedażą"
+    "contactSales": "Kontakt ze sprzedażą",
+    "freePlan": "Plan bezpłatny",
+    "noPlan": "—",
+    "error": "Błąd"
   },
   "landing": {
     "badge": "Stworzony dla zespołów compliance w UE",
@@ -47,6 +50,9 @@
     "reportGeneration": "Generowanie raportów",
     "euPartner": "Ranking partnera UE",
     "featuresTitle": "Wszystko do due diligence ukraińskich firm",
+    "featuresLabel": "Funkcje",
+    "featuresTitlePart1": "Wszystko do",
+    "featuresTitleHighlight": "ukraińskiego compliance",
     "featuresSubtitle": "Kompleksowa weryfikacja zgodności oparta na oficjalnych rejestrach ukraińskich i międzynarodowych bazach danych sankcji.",
     "howItWorksTitle": "Jak to działa",
     "howItWorksSubtitle": "Od wyszukiwania do zweryfikowanego raportu w trzech prostych krokach",
@@ -58,7 +64,29 @@
     "step3Description": "Otrzymaj kompleksowy raport PDF przesłany na Twój adres e-mail.",
     "ctaTitle": "Gotowy do weryfikacji kolejnego ukraińskiego partnera?",
     "ctaDescription": "Zacznij od bezpłatnego wyszukiwania. Karta kredytowa nie jest wymagana.",
-    "ctaButton": "Szukaj firm teraz"
+    "ctaButton": "Szukaj firm teraz",
+    "feature1Title": "Pełne raporty compliance",
+    "feature1Desc": "Kompleksowe raporty PDF obejmujące strukturę firmy, analizę własności, podsumowanie finansowe i ocenę ryzyka — sformatowane do złożenia regulacyjnego.",
+    "feature2Title": "Weryfikacja sankcji",
+    "feature2Desc": "Skrzyżowanie z listami OFAC SDN, Skonsolidowaną listą UE, sankcjami UK i listą NAZK UA. Wykrywa bezpośrednie dopasowania podmiotów, powiązania UBO i pośrednie narażenie sieciowe.",
+    "feature3Title": "Ocena ryzyka 0–100",
+    "feature3Desc": "Wynik złożony ważony według 5 czynników: status firmy, sankcje, kondycja finansowa, postępowania sądowe i przejrzystość własności.",
+    "feature4Title": "Wielojęzyczne wyniki",
+    "feature4Desc": "Generuj raporty po angielsku, polsku lub niemiecku — gotowe do transgranicznej zgodności z prawem UE, due diligence CSDDD i dokumentacji zakupowej.",
+    "feature5Title": "Ciągły monitoring",
+    "feature5Desc": "Automatyczne alerty, gdy monitorowana firma zmienia status rejestracji, pojawia się na nowej liście sankcji lub składa pozew sądowy.",
+    "feature6Title": "Dostęp do REST API",
+    "feature6Desc": "Integruj weryfikacje zgodności bezpośrednio z systemem ERP, CRM lub platformą zakupową za pośrednictwem przejrzystego REST API z pełną dokumentacją (plany Pro+).",
+    "stat1Value": "50 000+",
+    "stat1Label": "Zweryfikowanych firm",
+    "stat2Value": "€4,2 bln",
+    "stat2Label": "Wolumen handlu UE-UA",
+    "stat3Value": "< 2 min.",
+    "stat3Label": "Generowanie raportu",
+    "stat4Value": "#3",
+    "stat4Label": "Ranking partnera UE",
+    "ctaSubtitle": "Dołącz do ponad 500 zespołów compliance w UE, które już korzystają z DataBridge UA do weryfikacji ukraińskich partnerów.",
+    "trustedBy": "Zaufały nam zespoły compliance w"
   },
   "search": {
     "title": "Szukaj firm",
@@ -67,7 +95,10 @@
     "tryDifferent": "Spróbuj innego wyszukiwania lub kodu EDRPOU",
     "sampleCompanies": "Popularne wyszukiwania:",
     "downloadSample": "Pobierz przykładowy raport →",
-    "wantToSee": "Chcesz zobaczyć, jak wygląda pełny raport?"
+    "wantToSee": "Chcesz zobaczyć, jak wygląda pełny raport?",
+    "result": "wynik",
+    "results": "wyników",
+    "selectCompany": "Wybierz firmę, aby wyświetlić podgląd"
   },
   "company": {
     "edrpou": "EDRPOU",
@@ -94,7 +125,14 @@
     "useCredit": "Użyj 1 kredyt",
     "buyReport": "Kup raport — €29",
     "reportDelivered": "Raport zostanie wysłany na Twój adres e-mail. Konto nie jest wymagane.",
-    "backToSearch": "← Wróć do wyszukiwania"
+    "backToSearch": "← Wróć do wyszukiwania",
+    "notFound": "Firma nie została znaleziona",
+    "noFinancialData": "Brak dostępnych danych finansowych.",
+    "noCourtCases": "Brak spraw sądowych w rejestrach.",
+    "creditsAvailable": "kredytów raportu dostępnych",
+    "oneTime": "jednorazowo",
+    "reportQueued": "Raport w kolejce! Przekierowanie do panelu…",
+    "subscribeMore": "Subskrybuj, aby otrzymać więcej raportów →"
   },
   "pricing": {
     "title": "Prosta, przejrzysta wycena",
@@ -112,6 +150,24 @@
     "signUpToSubscribe": "Zarejestruj się, aby subskrybować →",
     "enterprise": "Enterprise",
     "allPricesEur": "Wszystkie ceny w EUR, bez VAT. Subskrypcje rozliczane miesięcznie. Anuluj w dowolnym momencie.",
+    "badge": "CENNIK",
+    "tagline": "Przejrzyste ceny, bez ukrytych opłat",
+    "description": "Zacznij od jednego raportu lub subskrybuj w celu ciągłego due diligence. Wszystkie ceny w EUR.",
+    "noCardRequired": "Karta kredytowa nie jest wymagana",
+    "compareAll": "Porównaj wszystkie plany i funkcje →",
+    "buyReport": "Kup raport →",
+    "startFreeTrial": "Zacznij bezpłatnie →",
+    "contactSales": "Kontakt ze sprzedażą →",
+    "custom": "Indywidualnie",
+    "starterName": "Starter",
+    "professionalName": "Professional",
+    "enterpriseName": "Enterprise",
+    "starterDesc": "Dla zespołów wykonujących okazjonalne kontrole zgodności",
+    "professionalDesc": "Dla zespołów compliance z regularnymi potrzebami weryfikacji",
+    "enterpriseDesc": "Dla dużych organizacji wymagających niestandardowych rozwiązań compliance",
+    "reportsPerMonth5": "5 raportów / miesiąc",
+    "reportsPerMonth20": "20 raportów / miesiąc",
+    "faqTitle": "Często zadawane pytania",
     "singleFeatures": {
       "fullReport": "Pełny raport compliance (PDF)",
       "riskScore": "Ocena ryzyka 0–100 z podziałem",
@@ -166,7 +222,14 @@
     "failed": "błąd",
     "subscription": "Subskrypcja",
     "freePlan": "Plan bezpłatny",
-    "processing": "Przetwarzanie..."
+    "processing": "Przetwarzanie...",
+    "upgradeLink": "Ulepsz →",
+    "viewAll": "Zobacz wszystkie →",
+    "reportCredits": "{count} kredyt raportu | {count} kredyty raportu | {count} kredytów raportu",
+    "onFreePlan": "Korzystasz z planu bezpłatnego.",
+    "usedOf": "{used} z {total} wykorzystano",
+    "viewPlans": "Zobacz plany",
+    "manageSubscription": "Zarządzaj subskrypcją"
   },
   "reports": {
     "title": "Raporty",
@@ -183,7 +246,21 @@
     "noReports": "Brak raportów",
     "noReportsDescription": "Wyszukaj firmę, aby wygenerować pierwszy raport compliance",
     "searchCompanies": "Szukaj firm →",
-    "noMatches": "Brak raportów pasujących do filtrów"
+    "noMatches": "Brak raportów pasujących do filtrów",
+    "status_generating": "Generowanie",
+    "status_ready": "Gotowy",
+    "status_failed": "Błąd",
+    "lang_en": "EN",
+    "lang_uk": "UK",
+    "lang_de": "DE",
+    "lang_pl": "PL",
+    "downloadPdf": "Pobierz PDF",
+    "retry": "Spróbuj ponownie",
+    "prev": "Poprzednia",
+    "next": "Następna",
+    "page": "Strona {current} z {total}",
+    "filterCount": "{filtered} z {total} raportów pasuje",
+    "retrying": "Ponowna próba…"
   },
   "settings": {
     "title": "Ustawienia",
@@ -219,13 +296,15 @@
     "upgradePlan": "Ulepsz plan",
     "usageThisPeriod": "Użycie raportów w tym okresie",
     "paymentHistory": "Historia płatności",
-    "noPaymentsYet": "Brak historii płatności."
+    "noPaymentsYet": "Brak historii płatności.",
+    "used": "wykorzystano"
   },
   "checkout": {
     "success": "Płatność zakończona sukcesem!",
     "thankYou": "Dziękujemy za zakup. Twój raport jest generowany i zostanie wysłany na Twój adres e-mail wkrótce.",
     "goToDashboard": "Przejdź do panelu",
-    "generateAnother": "Wygeneruj kolejny raport"
+    "generateAnother": "Wygeneruj kolejny raport",
+    "redirecting": "Przekierowanie do panelu za {seconds} sekund…"
   },
   "auth": {
     "loginTitle": "Zaloguj się do DataBridge UA",
@@ -237,7 +316,32 @@
     "forgotPassword": "Nie pamiętasz hasła?",
     "noAccount": "Nie masz konta?",
     "hasAccount": "Masz już konto?",
-    "orContinueWith": "Lub kontynuuj przez"
+    "orContinueWith": "Lub kontynuuj przez",
+    "welcomeBack": "Witaj ponownie",
+    "signInToContinue": "Zaloguj się na swoje konto, aby kontynuować",
+    "workEmail": "Służbowy adres e-mail",
+    "emailPlaceholder": "ty@firma.pl",
+    "passwordPlaceholder": "••••••••",
+    "signingIn": "Logowanie…",
+    "signIn": "Zaloguj się",
+    "continueWithGoogle": "Kontynuuj przez Google",
+    "noAccountSignUp": "Nie masz konta?",
+    "hasAccountSignIn": "Masz już konto?",
+    "createAccount": "Utwórz konto",
+    "joinTeams": "Dołącz do ponad 500 zespołów compliance w UE",
+    "fullName": "Pełne imię i nazwisko",
+    "fullNamePlaceholder": "Anna Kowalska",
+    "creatingAccount": "Tworzenie konta…",
+    "signUpFree": "Zarejestruj się bezpłatnie",
+    "haveAccount": "Masz konto?",
+    "forgotPasswordTitle": "Zresetuj hasło",
+    "forgotPasswordDesc": "Podaj swój adres e-mail, a wyślemy link do resetowania.",
+    "sendResetLink": "Wyślij link resetowania",
+    "backToLogin": "Wróć do logowania",
+    "checkEmail": "Sprawdź swoją pocztę e-mail",
+    "emailSentTo": "Wysłaliśmy link potwierdzający na",
+    "clickToActivate": "Kliknij go, aby aktywować konto.",
+    "companyOptional": "Firma (opcjonalnie)"
   },
   "footer": {
     "description": "Automatyczna weryfikacja zgodności dla ukraińskich firm. Dla zakupów UE, bankowości i zespołów prawnych.",
@@ -252,6 +356,12 @@
     "privacy": "Polityka prywatności",
     "cookies": "Polityka cookies",
     "gdpr": "RODO",
-    "allRights": "© 2026 DataBridge UA. Wszelkie prawa zastrzeżone."
+    "allRights": "© 2026 DataBridge UA. Wszelkie prawa zastrzeżone.",
+    "searchCompanies": "Szukaj firm",
+    "apiDocs": "Dokumentacja API",
+    "gdprBadge": "Zgodny z RODO",
+    "csdddBadge": "CSDDD",
+    "dataDisclaimer": "Dane pochodzą z ukraińskich otwartych rejestrów (EDR, PROZORRO, bazy sądowe) oraz międzynarodowych list sankcji. Aktualizowane codziennie.",
+    "madeIn": "Stworzone z ❤️ dla zespołów compliance w UE"
   }
 }

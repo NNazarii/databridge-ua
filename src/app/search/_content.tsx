@@ -142,8 +142,8 @@ export default function SearchContent() {
                 {loading
                   ? tCommon('loading')
                   : error
-                  ? 'Error'
-                  : `${results.length} result${results.length !== 1 ? 's' : ''}`}
+                  ? tCommon('error')
+                  : `${results.length} ${results.length !== 1 ? t('results') : t('result')}`}
               </p>
 
               {loading && (
@@ -191,7 +191,7 @@ export default function SearchContent() {
               ) : !loading && (
                 <div className="flex flex-col items-center justify-center gap-3 h-48 text-surface-400 bg-white rounded-2xl border border-surface-200">
                   <Building2 className="w-8 h-8" strokeWidth={1} />
-                  <p className="text-sm">Select a company to preview</p>
+                  <p className="text-sm">{t('selectCompany')}</p>
                 </div>
               )}
             </div>

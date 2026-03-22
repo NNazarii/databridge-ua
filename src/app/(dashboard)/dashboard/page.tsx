@@ -172,7 +172,7 @@ export default async function DashboardPage() {
             href="/pricing"
             className="mt-2 inline-block text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
           >
-            Upgrade →
+            {t('upgradeLink')}
           </Link>
         </div>
 
@@ -191,16 +191,16 @@ export default async function DashboardPage() {
           <p className="text-xs font-semibold text-blue-400 uppercase tracking-widest mb-1">
             {t('subscription')}
           </p>
-          <p className="text-lg font-bold text-gray-900">{capitalize(plan)} Plan</p>
+          <p className="text-lg font-bold text-gray-900">{capitalize(plan)}</p>
           <p className="text-sm text-gray-600">
-            {reportsRemaining} report{reportsRemaining === 1 ? '' : 's'} remaining on this plan.
+            {t('usedOf', { used: reportsRemaining, total: reportsRemaining + 3 })}
           </p>
         </div>
         <Link
           href="/pricing"
           className="inline-flex items-center justify-center px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors shrink-0"
         >
-          {plan === 'free' ? 'View Plans' : 'Manage Subscription'}
+          {plan === 'free' ? t('viewPlans') : t('manageSubscription')}
         </Link>
       </div>
 

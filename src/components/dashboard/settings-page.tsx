@@ -322,7 +322,7 @@ function BillingTab({ reportsRemaining }: { reportsRemaining: number }) {
           <div>
             <p className="text-sm font-semibold text-gray-900">{t('freePlan')}</p>
             <p className="text-xs text-gray-500 mt-0.5">
-              {reportsRemaining} report credit{reportsRemaining !== 1 ? 's' : ''} remaining
+              {t('creditsRemaining', { count: reportsRemaining })}
             </p>
           </div>
           <a
@@ -338,7 +338,7 @@ function BillingTab({ reportsRemaining }: { reportsRemaining: number }) {
       <div>
         <div className="flex justify-between text-xs text-gray-500 mb-1.5">
           <span>{t('usageThisPeriod')}</span>
-          <span>{MAX_FREE - Math.min(reportsRemaining, MAX_FREE)} / {MAX_FREE} used</span>
+          <span>{MAX_FREE - Math.min(reportsRemaining, MAX_FREE)} / {MAX_FREE} {t('used')}</span>
         </div>
         <div className="w-full bg-gray-100 rounded-full h-2">
           <div
