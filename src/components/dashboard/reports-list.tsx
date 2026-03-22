@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
+import { useLocalization } from '@/hooks/use-localization';
 
 // ── Types ──────────────────────────────────────────────────────
 
@@ -26,16 +27,6 @@ interface Props {
   isDemo:           boolean;
 }
 
-// ── Helpers ────────────────────────────────────────────────────
-
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-GB', {
-    day:   '2-digit',
-    month: 'short',
-    year:  'numeric',
-  });
-}
-
 const RISK_BADGE: Record<RiskLevel, string> = {
   low:      'bg-green-100 text-green-800',
   medium:   'bg-yellow-100 text-yellow-800',
@@ -47,6 +38,7 @@ const RISK_BADGE: Record<RiskLevel, string> = {
 
 export function ReportsList({ initialReports, isDemo }: Props) {
   const [reports, setReports] = useState<ReportRow[]>(initialReports);
+  const { formatDateShort } = useLocalization();
 
   const hasGenerating = reports.some((r) => r.status === 'generating');
 
@@ -113,7 +105,7 @@ export function ReportsList({ initialReports, isDemo }: Props) {
               <tr key={r.id} className="hover:bg-gray-50 transition-colors">
 
                 <td className="px-6 py-4 text-gray-500 whitespace-nowrap">
-                  {formatDate(r.created_at)}
+                  {formatDateShort(r.created_at)}
                 </td>
 
                 <td className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">

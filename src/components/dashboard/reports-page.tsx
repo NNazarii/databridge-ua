@@ -9,6 +9,7 @@ import {
   FileSearch, Filter, X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useLocalization } from '@/hooks/use-localization';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -42,14 +43,6 @@ const RISK_BADGE: Record<string, string> = {
   high:     'bg-orange-100 text-orange-800',
   critical: 'bg-red-100 text-red-800',
 };
-
-// ── Helpers ────────────────────────────────────────────────────────────────────
-
-function fmt(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
-}
 
 // ── Sub-components ─────────────────────────────────────────────────────────────
 
@@ -106,6 +99,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
   const t = useTranslations('reports');
   const tDash = useTranslations('dashboard');
   const tCommon = useTranslations('common');
+  const { formatDateShort } = useLocalization();
 
   // ── Filter / sort / page state ─────────────────────────────────────────────
   const [query,        setQuery]        = useState('');
@@ -371,7 +365,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
                     key={r.id}
                     className={`hover:bg-gray-50 transition-colors ${i % 2 === 1 ? 'bg-gray-50/40' : ''}`}
                   >
-                    <td className="px-6 py-4 text-gray-500 whitespace-nowrap text-xs">{fmt(r.created_at)}</td>
+                    <td className="px-6 py-4 text-gray-500 whitespace-nowrap text-xs">{formatDateShort(r.created_at)}</td>
 
                     <td className="px-6 py-4">
                       <span className="font-medium text-gray-900 block truncate max-w-[180px]" title={r.company_name}>
@@ -444,7 +438,7 @@ export default function ReportsPageClient({ reports: initialReports }: Props) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                <span>{fmt(r.created_at)}</span>
+                <span>{formatDateShort(r.created_at)}</span>
                 <span className="text-gray-200">·</span>
                 <LangBadge lang={r.language} />
                 {r.status === 'ready' && r.risk_score !== null && (

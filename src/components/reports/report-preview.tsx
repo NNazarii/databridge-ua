@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AlertTriangle, ChevronDown, Loader2, CheckCircle } from 'lucide-react';
 import { PaddleCheckoutButton } from '@/components/paddle-checkout';
-import { getRiskHex, getRiskColor, getRiskBgColor, formatDate, formatUAH } from '@/lib/utils';
+import { getRiskHex, getRiskColor, getRiskBgColor } from '@/lib/utils';
+import { useLocalization } from '@/hooks/use-localization';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import type { CompanyData, RiskScore, RiskLevel } from '@/types';
 import { useTranslations } from 'next-intl';
@@ -93,6 +94,7 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
   const t = useTranslations('company');
   const tCommon = useTranslations('common');
   const router = useRouter();
+  const { formatDate, formatUAH, formatNumber } = useLocalization();
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -262,7 +264,7 @@ export default function ReportPreview({ edrpou }: ReportPreviewProps) {
               </span>
             } />
             <Row label={t('totalAssets')} value={formatUAH(latest.assets)} />
-            {latest.employees && <Row label={t('employees')} value={latest.employees.toLocaleString()} />}
+            {latest.employees && <Row label={t('employees')} value={formatNumber(latest.employees)} />}
           </>
         ) : <p className="text-sm text-surface-400">{t('noFinancialData')}</p>}
       </Section>
