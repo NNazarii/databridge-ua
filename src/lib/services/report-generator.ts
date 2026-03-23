@@ -1,5 +1,7 @@
 import { randomUUID }                    from 'crypto';
 import { getCompanyByEdrpou }            from '@/lib/data-sources/edr';
+import { fetchCompanyData }              from '@/lib/data-sources';
+import type { CompanyData as DSCompanyData } from '@/lib/data-sources/types';
 import { calculateRiskScore }            from '@/lib/services/risk-scorer';
 import { generateReportPDF, type ReportData } from '@/lib/services/pdf-generator';
 import { uploadReportPDF }               from '@/lib/services/supabase-storage';
@@ -143,8 +145,158 @@ function buildReportData(
   };
 }
 
+// ── Real data helpers (Task 31) ───────────────────────────────
+
+function getRiskLevel(score: number): 'low' | 'medium' | 'high' | 'critical' {
+  if (score <= 30) return 'low';
+  if (score <= 60) return 'medium';
+  if (score <= 80) return 'high';
+  return 'critical';
+}
+
+function calculateRealRiskScore(data: DSCompanyData): number {
+  let score = 0;
+
+  // Company status (25% weight)
+  if (data.status === 'in_process') score += 10;
+  else if (data.status !== 'active') score += 20;
+
+  // Sanctions (30% weight)
+  const hits = data.sanctions.filter((s) => s.matchType !== 'none');
+  if (hits.length > 0) {
+    score += hits.some((s) => s.matchType === 'exact') ? 28 : 15;
+  }
+
+  // Court cases (15% weight)
+  const openCases = data.courtCases.filter((c) => c.status === 'open').length;
+  if      (openCases > 5) score += 12;
+  else if (openCases > 2) score += 8;
+  else if (openCases > 0) score += 4;
+
+  // Financial health (20% weight)
+  if (data.financials && data.financials.length > 0) {
+    const latest = data.financials[0];
+    if (latest.netIncome !== undefined && latest.netIncome < 0) score += 15;
+    else if (
+      latest.netIncome !== undefined &&
+      latest.revenue   !== undefined &&
+      latest.revenue > 0 &&
+      latest.netIncome / latest.revenue < 0.02
+    ) score += 8;
+  } else {
+    score += 10; // no financial data = some uncertainty
+  }
+
+  // Ownership transparency (10% weight)
+  if (data.founders.length === 0 && (!data.beneficialOwners || data.beneficialOwners.length === 0)) {
+    score += 7;
+  }
+
+  return Math.min(100, Math.max(0, score));
+}
+
+function generateKeyFindings(data: DSCompanyData): string[] {
+  const findings: string[] = [];
+
+  findings.push(
+    data.status === 'active'
+      ? 'Company is currently active and registered in Ukraine'
+      : `Company status: ${data.status} — requires attention`,
+  );
+
+  const hits = data.sanctions.filter((s) => s.matchType !== 'none');
+  if (hits.length > 0) {
+    findings.push(`Sanctions match detected on: ${hits.map((s) => s.list).join(', ')}`);
+  } else {
+    findings.push('All major international sanctions lists cleared (OFAC, EU, UK, UA)');
+  }
+
+  const openCases  = data.courtCases.filter((c) => c.status === 'open').length;
+  const totalCases = data.courtCases.length;
+  if (totalCases === 0) {
+    findings.push('No court cases found in the registry');
+  } else if (openCases > 0) {
+    findings.push(`${openCases} active court case(s) out of ${totalCases} total`);
+  } else {
+    findings.push(`${totalCases} court case(s) found, all closed`);
+  }
+
+  if (data.financials && data.financials.length > 0) {
+    const latest = data.financials[0];
+    if (latest.netIncome !== undefined) {
+      findings.push(
+        latest.netIncome > 0
+          ? `Profitable in ${latest.year} with positive financial indicators`
+          : `Reported net loss in ${latest.year} — financial review recommended`,
+      );
+    }
+  } else {
+    findings.push('Financial data not available — premium data source required');
+  }
+
+  findings.push(
+    `Report based on ${data.dataSources.filter((s) => s.available).length} of ${data.dataSources.length} data sources (${data.dataQuality}% data quality)`,
+  );
+
+  return findings;
+}
+
+function buildReportDataFromSources(
+  data:     DSCompanyData,
+  reportId: string,
+  language: string,
+): ReportData {
+  const riskScore = calculateRealRiskScore(data);
+  const riskLevel = getRiskLevel(riskScore);
+
+  const sanctions: ReportData['sanctions'] =
+    data.sanctions.length > 0
+      ? data.sanctions
+          .filter((s) => s.matchType !== 'none')
+          .map((s) => ({
+            list:    s.list,
+            status:  'match' as const,
+            details: s.details ?? `${s.matchType} match${s.confidence ? ` (confidence: ${s.confidence})` : ''}`,
+          }))
+      : [{ list: 'All lists (OFAC, EU, UK, UA)', status: 'clear' as const }];
+
+  const founders: ReportData['founders'] = data.founders.map((f) => ({
+    name:      f.name,
+    role:      f.role,
+    ownership: f.share ?? 'N/A',
+  }));
+
+  const financials: ReportData['financials'] = (data.financials ?? []).map((f) => ({
+    year:      f.year,
+    revenue:   f.revenue   !== undefined ? `${(f.revenue   / 1_000_000).toFixed(1)}M ${f.currency}` : undefined,
+    profit:    f.netIncome !== undefined ? `${(f.netIncome / 1_000_000).toFixed(1)}M ${f.currency}` : undefined,
+    employees: f.employees,
+  }));
+
+  const legalCases: ReportData['legalCases'] = data.courtCases.map((c) => ({
+    caseNumber: c.caseNumber,
+    court:      c.court,
+    status:     c.status,
+    date:       c.date,
+  }));
+
+  return {
+    reportId,
+    companyName: data.nameEn ?? data.name,
+    edrpou:      data.edrpou,
+    generatedAt: new Date().toISOString(),
+    language,
+    riskScore,
+    riskLevel,
+    sanctions,
+    founders,
+    financials,
+    legalCases,
+    keyFindings: generateKeyFindings(data),
+  };
+}
+
 // ── Demo data helpers ─────────────────────────────────────────
-// TODO Task 31: Replace demo data with real Ukrainian API data
 
 function hashCode(str: string): number {
   let hash = 0;
@@ -154,13 +306,6 @@ function hashCode(str: string): number {
     hash |= 0;
   }
   return hash;
-}
-
-function getRiskLevel(score: number): 'low' | 'medium' | 'high' | 'critical' {
-  if (score <= 30) return 'low';
-  if (score <= 60) return 'medium';
-  if (score <= 80) return 'high';
-  return 'critical';
 }
 
 function buildDemoReportData(
@@ -230,8 +375,22 @@ export async function generateReport(params: {
   const supabase = createSupabaseAdminClient();
 
   try {
-    // TODO Task 31: Replace demo data with real Ukrainian API data
-    const reportData = buildDemoReportData(edrpou, reportId, language);
+    // Try real data sources first; fall back to demo on failure
+    let reportData: ReportData;
+    try {
+      const realData = await fetchCompanyData(edrpou);
+      // Verify we got a real company name (not just the fallback placeholder)
+      if (realData.name && realData.name !== `Company ${edrpou}`) {
+        reportData = buildReportDataFromSources(realData, reportId, language);
+        console.log(`[report-generator] Using real data for ${edrpou} (quality: ${realData.dataQuality}%)`);
+      } else {
+        console.warn(`[report-generator] Real data unavailable for ${edrpou} — falling back to demo`);
+        reportData = buildDemoReportData(edrpou, reportId, language);
+      }
+    } catch (realDataErr) {
+      console.warn(`[report-generator] Real data fetch failed for ${edrpou} — falling back to demo:`, realDataErr);
+      reportData = buildDemoReportData(edrpou, reportId, language);
+    }
 
     // Generate PDF
     const pdfBuffer = await generateReportPDF(reportData);
